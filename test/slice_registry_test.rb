@@ -115,7 +115,8 @@ class SliceRegistryTest < Minitest::Test
   def test_web_app_manifest_is_one_host_level_standalone_app
     manifest = RecordingStudioPwa.web_app_manifest
 
-    assert_equal "/", manifest.fetch("start_url")
+    assert_equal "/?source=pwa", manifest.fetch("start_url")
+    assert_equal "/", manifest.fetch("id")
     assert_equal "/", manifest.fetch("scope")
     assert_equal "standalone", manifest.fetch("display")
     assert_equal "#333333", manifest.fetch("theme_color")

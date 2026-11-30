@@ -6,7 +6,10 @@ module RecordingStudioPwa
 
     def draw(app)
       install_path = INSTALL_PATH.delete_prefix("/")
-      app.routes.append { HostInstall.append_install_route(self, install_path) }
+      app.routes.append do
+        HostInstall.append_install_route(self, install_path)
+        HostInstall.append_launch_route(self)
+      end
     end
 
     def prepare
@@ -26,6 +29,12 @@ module RecordingStudioPwa
       mapper.constraints(install_constraint) do
         mapper.get install_path, to: "recording_studio_pwa/installs#show", as: :pwa_install
       end
+    end
+
+    def append_launch_route(mapper)
+      mapper.post LAUNCH_PATH.delete_prefix("/"),
+                  to: "recording_studio_pwa/launches#create",
+                  as: :pwa_launch
     end
 
     def install_constraint

@@ -50,11 +50,16 @@ class PwaLayoutTest < Minitest::Test
     assert_includes worker, "Do not cache authenticated HTML as a static app"
     refute_includes worker, 'addEventListener("push"'
     refute_includes worker, "showNotification"
+    assert_includes worker, "isLaunchReport"
+    assert worker.index("isLaunchReport(url)") < worker.index("cacheFirst(request)")
+    refute_includes RecordingStudioPwa::Configuration::DEFAULTS.fetch(:public_page_paths), RecordingStudioPwa::LAUNCH_PATH
   end
 
   def test_gemspec_does_not_depend_on_admin
     gemspec = File.read(File.expand_path("../recording_studio_pwa.gemspec", __dir__))
 
     refute_includes gemspec, "recording_studio_admin"
+    refute_includes gemspec, "recording_studio_logs"
+    refute_includes gemspec, "recording_studio_metrics"
   end
 end

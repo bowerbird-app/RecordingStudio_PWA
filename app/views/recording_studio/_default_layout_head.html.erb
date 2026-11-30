@@ -22,3 +22,44 @@
     document.documentElement.setAttribute("data-theme", "rounded");
   <% end %>
 <% end %>
+<% if respond_to?(:current_user) && current_user %>
+  <%= javascript_tag nonce: true do %>
+    (function () {
+      var storageKey = "recording-studio-pwa-launch";
+      var marker = "pwa";
+
+      function platform() {
+        var ua = navigator.userAgent || "";
+        if (/iPad|iPhone|iPod/.test(ua)) return "ios";
+        if (/Android/.test(ua)) return "android";
+        if (/Mac|Windows|Linux|CrOS/.test(ua)) return "desktop";
+        return "other";
+      }
+
+      function installed() {
+        if (window.navigator.standalone === true) return true;
+        return ["standalone", "fullscreen", "minimal-ui", "window-controls-overlay"].some(function (mode) {
+          return window.matchMedia("(display-mode: " + mode + ")").matches;
+        });
+      }
+
+      try {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get("source") === marker) sessionStorage.setItem(storageKey, marker);
+        if (!installed() && sessionStorage.getItem(storageKey) !== marker) return;
+        if (sessionStorage.getItem(storageKey + "-sent") === "1") return;
+        sessionStorage.setItem(storageKey + "-sent", "1");
+
+        var headers = { "Content-Type": "application/json", "Accept": "application/json" };
+        headers["X-CSRF-Token"] = <%= raw form_authenticity_token.to_json %>;
+        fetch(<%= raw RecordingStudioPwa::LAUNCH_PATH.to_json %>, {
+          method: "POST",
+          headers: headers,
+          credentials: "same-origin",
+          keepalive: true,
+          body: JSON.stringify({ platform: platform() })
+        });
+      } catch (error) {}
+    })();
+  <% end %>
+<% end %>

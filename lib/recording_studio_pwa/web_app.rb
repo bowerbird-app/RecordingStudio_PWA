@@ -30,6 +30,11 @@ module RecordingStudioPwa
       RecordingStudioPwa.configuration.start_url
     end
 
+    # The manifest id stays the scope. The query on start_url must not fork a second installed app.
+    def manifest_start_url
+      append_launch_source(start_url)
+    end
+
     def scope
       RecordingStudioPwa.configuration.scope
     end
@@ -76,7 +81,7 @@ module RecordingStudioPwa
     def base_manifest
       {
         "name" => name, "short_name" => short_name, "icons" => icons,
-        "start_url" => start_url, "display" => display, "scope" => scope,
+        "id" => scope, "start_url" => manifest_start_url, "display" => display, "scope" => scope,
         "description" => description, "theme_color" => theme_color,
         "background_color" => background_color
       }
@@ -96,6 +101,18 @@ module RecordingStudioPwa
       return unless config.respond_to?(:app_name)
 
       config.app_name
+    end
+
+    def append_launch_source(path)
+      uri = URI.parse(path)
+      pairs = URI.decode_www_form(uri.query.to_s)
+      return path if pairs.any? { |key, value| key == "source" && value == "pwa" }
+
+      pairs << %w[source pwa]
+      uri.query = URI.encode_www_form(pairs)
+      uri.to_s
+    rescue URI::InvalidURIError
+      "/?source=pwa"
     end
 
     def stringify_keys(value)

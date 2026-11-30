@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-11-30
+
+### Added
+- Signed-in installed-app launches. The layout POSTs once per session to `/pwa/launches` when the window is standalone, fullscreen, minimal-ui, or window-controls-overlay, or the session opened from the manifest `?source=pwa` start URL
+- `recording_studio_pwa_installed_people`, one row per user (`user_id`, `first_seen_at`, `last_seen_at`, `platform`), updated at most once per UTC day
+- A monthly partitioned launch log, `recording_studio_pwa_launch_logs`, registered with Recording Studio Logs when that gem is loaded. One row per user per UTC day, with `root_recording_id`, `user_id`, and `platform`. Retention is 90 days
+- Daily aggregation `pwa/daily_active_users`, grouped by root and platform, counted as `people`
+- `RecordingStudioPwa::RetentionJob` and `rake recording_studio_pwa:prune_installed_people`, which drop people last seen more than 13 months ago
+- An `installed_app` admin section when Recording Studio Admin is loaded: people seen, the last 7 days, the last 30 days, each day, and by device. Each day uses short dates and six ticks. By device counts people, not launch days
+
+### Changed
+- The manifest `id` is the scope. The manifest `start_url` is the configured path plus `?source=pwa`. In-app links stay on the configured path
+- README states the gemspec range `recording_studio` `>= 7.0`, `< 8.0`
+- Dummy pins: FlatPack `v0.2.4`, Logs `v0.8.1`, Admin `v2.24.0`. The gemspec does not depend on Logs, Metrics, or Admin
+- Dummy Ruby is `3.3.14`. Puma, net-ssh, websocket-driver, and Brakeman are on the current patched releases
+
+### Upgrade notes
+- Bump to `0.12.0`
+- Copy the new migrations into the host and migrate. Install `recording_studio_logs` and generate its run-table migrations before the launch-log and summary migrations. The people table does not need Logs
+- Schedule `RecordingStudioLogs::PartitionMaintenanceJob`, `RecordingStudioLogs::DailyAggregationJob`, and `RecordingStudioLogs::RetentionCleanupJob` when Logs is installed. Schedule `RecordingStudioPwa::RetentionJob` or `rake recording_studio_pwa:prune_installed_people` for the people table
+- Set `config.current_root` to a lambda that returns the current root recording when the host has no root switcher. Without a root, the person is saved and the log row is skipped
+- Enable section `:installed_app` on the admin root when Admin is loaded. The widgets are site-wide and need an Accessible admin on that root. Widget frames need Turbo and the Admin controller import map pin; the dummy `config/importmap.rb` and `application.js` show the lines. Point Admin `current_root_recording_resolver` at that admin root when a root switcher would pick a workspace
+- Do not add `/pwa/launches` to `public_page_paths`. The service worker does not cache that path
+- Hosts that copy the dummy addon pins need FlatPack `v0.2.4` (Admin 2.24 requires it), Logs `v0.8.1`, and Admin `v2.24.0`. Recording Studio stays `v7.8.0`
+- Existing installs keep one app identity because the manifest `id` is the scope, not the query string on `start_url`
+
 ## [0.11.0] - 2026-11-20
 
 ### Added

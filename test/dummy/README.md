@@ -36,6 +36,7 @@ Then open the app and sign in with:
 - `/service-worker` - host service worker
 - `/recording_studio` - redirects to `/` while the mounted Recording Studio engine stays available under that prefix for non-root routes
 - `/users/sign_in` - Devise sign-in page
+- `/admin/sections/installed_app` - installed-app counts, after signing in as the seeded admin
 - `/docs/install`, `/docs/config`, `/docs/recordable_types`, `/docs/recordings_tree`, `/docs/gem_views`, `/docs/methods` - dummy-only starter pages. `/docs/recordings_tree` includes Workspace, Folder, Page, and Accessible grant rows.
 - `/up` - Rails health check
 

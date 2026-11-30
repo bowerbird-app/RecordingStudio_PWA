@@ -10,6 +10,9 @@
 @source "../../../../../../home/ubuntu/.local/share/mise/installs/ruby/**/bundler/gems/RecordingStudio-*/app/views/**/*.erb";
 @source "/usr/local/lib/ruby/gems/**/bundler/gems/recordingstudio-*/app/views/**/*.erb";
 @source "/usr/local/lib/ruby/gems/**/bundler/gems/RecordingStudio-*/app/views/**/*.erb";
+@source "/usr/local/lib/ruby/gems/**/bundler/gems/RecordingStudio_admin-*/app/views/**/*.erb";
+@source "/usr/local/lib/ruby/gems/**/bundler/gems/RecordingStudio_admin-*/app/components/**/*.{rb,erb}";
+@source "/usr/local/lib/ruby/gems/**/bundler/gems/RecordingStudio_admin-*/app/helpers/**/*.rb";
 
 /* Scan FlatPack components for classes used by the bundled ViewComponents */
 @source "../../../vendor/bundle/**/flatpack/app/components/**/*.{rb,erb}";

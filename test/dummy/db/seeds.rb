@@ -47,6 +47,10 @@ begin
   grant_owner_access.call(root_recording)
   grant_owner_access.call(accessible_root_recording)
 
+  admin_root = AdminRoot.find_or_create_by!(name: "Admin")
+  admin_recording = RecordingStudio.create_root_recording!(admin_root, actor: user)
+  grant_owner_access.call(admin_recording)
+
   folder_recording = find_or_record_child.call(folder, root_recording, root_recording)
 
   find_or_record_child.call(page, root_recording, folder_recording)
@@ -59,3 +63,9 @@ puts "Seeded: Workspace '#{workspace.name}' with root recording ##{root_recordin
 puts "Seeded: Workspace '#{accessible_workspace.name}' with root recording ##{accessible_root_recording.id}"
 puts "Seeded: Workspace '#{private_workspace.name}' with root recording ##{private_root_recording.id}"
 puts "Seeded: Folder '#{folder.name}' and page '#{page.title}'"
+puts "Seeded: Admin root '#{admin_root.name}'"
+
+if Rails.env.development?
+  load Rails.root.join("db/installed_app_sample.rb")
+  InstalledAppSample.seed!(root_recording)
+end

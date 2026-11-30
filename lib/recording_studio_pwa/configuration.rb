@@ -24,7 +24,7 @@ module RecordingStudioPwa
 
     attr_accessor :name, :short_name, :description,
                   :theme_color, :background_color, :display, :icon_path,
-                  :public_page_paths
+                  :public_page_paths, :current_root
     attr_reader :hooks, :layout, :start_url, :scope, :plugin_directory
 
     def self.same_origin_relative_path(value)
