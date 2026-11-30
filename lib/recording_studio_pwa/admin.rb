@@ -68,13 +68,12 @@ module RecordingStudioPwa
     module_function
 
     def daily_chart_options
+      labels = Usage.daily_series.first.fetch(:data).map { |point| point.fetch(:x) }
+      axis_labels = { rotate: 0, hideOverlappingLabels: false }
       {
         height: 220,
-        xaxis: {
-          type: "category",
-          tickAmount: 6,
-          labels: { rotate: 0, hideOverlappingLabels: true }
-        },
+        max_category_labels: 6,
+        xaxis: { type: "category", tickAmount: "dataPoints", categories: labels, labels: axis_labels },
         grid: { padding: { left: 12, right: 20 } }
       }
     end

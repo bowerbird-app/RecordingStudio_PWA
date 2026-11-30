@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-11-30
+
+### Changed
+- Each day keeps every short date on the series. The chart passes `max_category_labels: 6`, so the axis shows about six dates, including the first and the last. The tooltip still names every day
+- FlatPack floor is `>= 0.2.5`, `< 1.0`. Root and dummy GitHub tags are `v0.2.5`
+
+### Upgrade notes
+- Bump to `0.12.1`
+- Hosts need FlatPack `0.2.5` or newer. The gemspec requires `flat_pack` `>= 0.2.5`, `< 1.0`
+- Hosts that copy the dummy addon pins need FlatPack `v0.2.5`. Admin stays `v2.24.0`. Reload FlatPack JavaScript. Do not rebuild Tailwind
+
 ## [0.12.0] - 2026-11-30
 
 ### Added
