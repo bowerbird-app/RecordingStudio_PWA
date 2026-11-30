@@ -167,7 +167,14 @@ class InstalledAppUsageTest < ActionDispatch::IntegrationTest
       labels = RecordingStudioPwa::Usage.daily_series(ending: Date.new(2026, 11, 30)).first[:data].pluck(:x)
       assert_equal ["Nov 1", "Nov 30"], [labels.first, labels.last]
       assert_equal 30, labels.size
-      assert_equal ["Nov 1", "Nov 7", "Nov 13", "Nov 19", "Nov 25", "Nov 30"], labels.reject(&:empty?)
+      assert_equal "Nov 15", labels[14]
+      assert labels.none?(&:empty?)
+
+      chart_options = RecordingStudioPwa::Admin.daily_chart_options
+      assert_equal 4, chart_options[:max_category_labels]
+      assert_equal labels, chart_options.dig(:xaxis, :categories)
+      assert_equal "dataPoints", chart_options.dig(:xaxis, :tickAmount)
+      assert_equal false, chart_options.dig(:xaxis, :labels, :hideOverlappingLabels)
 
       devices = RecordingStudioPwa::Usage.platform_series.first[:data]
       assert_equal 4, devices.sum { |point| point[:y] }
@@ -254,13 +261,18 @@ class InstalledAppUsageTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, ">1<"
 
-    get "/admin/sections/installed_app/widgets/widgets.recording_studio_pwa.daily",
-        params: { widget_usage_index: 3, widget_view_variant: "__default__" }
+    travel_to Time.utc(2026, 11, 30, 12, 0, 0) do
+      get "/admin/sections/installed_app/widgets/widgets.recording_studio_pwa.daily",
+          params: { widget_usage_index: 3, widget_view_variant: "__default__" }
+    end
 
     assert_response :success
-    assert_includes response.body, "tickAmount"
-    assert_includes response.body, "hideOverlappingLabels"
-    assert_includes response.body, Time.current.utc.to_date.strftime("%b %-d")
+    assert_includes response.body, "max-category-labels-value=\"4\""
+    assert_match(/hideOverlappingLabels(?:\\?&quot;|\\?")?:false/, response.body)
+    assert_includes response.body, "Nov 1"
+    assert_includes response.body, "Nov 15"
+    assert_includes response.body, "Nov 30"
+    refute_includes response.body, "&quot;x&quot;:&quot;&quot;"
 
     get "/admin/sections/installed_app/widgets/widgets.recording_studio_pwa.devices",
         params: { widget_usage_index: 4, widget_view_variant: "__default__" }

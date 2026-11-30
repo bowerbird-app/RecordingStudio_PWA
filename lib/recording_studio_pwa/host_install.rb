@@ -14,6 +14,7 @@ module RecordingStudioPwa
 
     def prepare
       RecordingStudioPwa.prepare
+      FlatpackChartLabels.install!
       expose_helpers
     end
 

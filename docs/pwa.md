@@ -153,7 +153,7 @@ recording_studio_admin_sections do
 end
 ```
 
-The widgets use site blast radius, so they show only for an Accessible admin on the admin root. People, this week, this month, and by device come from the people table. By device is one person per row, using the device they used last. Each day comes from the daily summary. Dates read `Nov 4`. The chart sets `tickAmount` to 6, and only every sixth day plus the last day keeps a label, because a category axis still draws the rest on top of each other. Copy is under `recording_studio.pwa.admin`.
+The widgets use site blast radius, so they show only for an Accessible admin on the admin root. People, this week, this month, and by device come from the people table. By device is one person per row, using the device they used last. Each day comes from the daily summary. Dates read `Nov 4`, and every day stays on the series so the tooltip can name it. The chart passes `max_category_labels: 4`. The category axis uses `tickAmount: "dataPoints"` and turns `hideOverlappingLabels` off, so Admin's six-tick default does not drop the dates FlatPack keeps. FlatPack keeps about four axis labels, including the first and the last. Admin merges chart options into the chart JSON, so this gem lifts `max_category_labels` onto `FlatPack::Chart` before render. Copy is under `recording_studio.pwa.admin`.
 
 Widget frames load through Turbo. Pin `@hotwired/turbo-rails`, import it from the host `application.js`, and pin the Admin controllers:
 

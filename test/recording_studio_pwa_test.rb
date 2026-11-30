@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioPwaTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.12.0", ::RecordingStudioPwa::VERSION
+    assert_equal "0.12.1", ::RecordingStudioPwa::VERSION
   end
 
   def test_engine_exists
@@ -17,8 +17,9 @@ class RecordingStudioPwaTest < Minitest::Test
     assert_includes gemspec, 'spec.add_dependency "rails", "~> 8.1.0"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio", ">= 7.0", "< 8.0"'
     refute_includes gemspec, 'spec.add_dependency "recording_studio", "~>'
-    assert_includes gemspec, 'spec.add_dependency "flat_pack", ">= 0.1.133", "< 1.0"'
+    assert_includes gemspec, 'spec.add_dependency "flat_pack", ">= 0.2.5", "< 1.0"'
     refute_includes gemspec, 'spec.add_dependency "flat_pack", "~> 0.1.133"'
+    refute_includes gemspec, 'spec.add_dependency "flat_pack", ">= 0.1.133"'
     refute_includes gemspec, 'spec.add_dependency "recording_studio_accessible"'
     refute_includes gemspec, 'spec.add_dependency "recording_studio", "~> 4.2"'
     refute_includes gemspec, 'spec.add_dependency "recording_studio", "~> 4.1"'
@@ -37,7 +38,7 @@ class RecordingStudioPwaTest < Minitest::Test
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_cache", tag: "v0.7.1"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_metrics", tag: "v0.9.2"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_trashable", tag: "v1.2.3"'
-    assert_includes gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.4"'
+    assert_includes gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.5"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.1"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_admin", tag: "v2.24.0"'
     assert_includes gemfile, 'gem "msgpack", ">= 1.8.7"'
@@ -45,7 +46,7 @@ class RecordingStudioPwaTest < Minitest::Test
     assert_includes root_gemfile,
                     'gem "recording_studio", "~> 7.8", github: "bowerbird-app/RecordingStudio", tag: "v7.8.0"'
     assert_includes root_gemfile,
-                    'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.0"'
+                    'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.5"'
     refute_includes gemfile, "recording_studio/v3.0.0"
     refute_includes gemfile, 'tag: "v0.1.134"'
     refute_includes gemfile, 'tag: "0.3.1"'
@@ -204,7 +205,7 @@ class RecordingStudioPwaTest < Minitest::Test
 
     assert_includes readme, "RecordingStudio"
     assert_includes readme, "v7.8.0"
-    assert_includes readme, "v0.2.4"
+    assert_includes readme, "v0.2.5"
     assert_includes readme, "v0.55.0"
     assert_includes readme, "v1.2.3"
     assert_includes readme, "the dummy bundles it directly"

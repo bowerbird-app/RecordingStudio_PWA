@@ -17,13 +17,13 @@ Other gems append to the host service worker through `RecordingStudioPwa.registe
 - **Installed app usage** — a signed-in launch report, a per-person last-seen row, and a daily log. Admin shows the counts when Recording Studio Admin is loaded
 - **Slice API** — the gem registers the install slice; hosts enable it per recordable type. Installing the gem does not opt a host in
 - **Recording Studio** (`>= 7.0, < 8.0` in the gemspec; dummy GitHub tag `v7.8.0`)
-- **FlatPack** UI (`>= 0.1.133, < 1.0` in the gemspec; dummy GitHub tag `v0.2.4`)
+- **FlatPack** UI (`>= 0.2.5, < 1.0` in the gemspec; dummy GitHub tag `v0.2.5`)
 - **Rails** 8.1
 - **Dummy app** (`test/dummy/`) with Devise sign-in, host name **Recording Studio PWA**, charcoal host icons, the Template Demo at `/`, the gem install page at `/pwa/install` (Workspace enables `:install`), and FlatPack's rounded theme on `<html>`
 
 Authenticated dummy pages use the PWA wrap around Recording Studio's shared default layout (`recording_studio_layout` via `RecordingStudioPwa::UsesPwaLayout`) plus FlatPack CSS and JS. Devise keeps its own sign-in layout and still receives the PWA head tags. Dummy `/docs/*` pages stay in the dummy app as a host-app sandbox; they are not the product README.
 
-The dummy still wires optional host addons that the demo shell uses: Accessible (`v0.55.0`) on Workspace, Root Switchable (`v0.16.1`) for the workspace switcher, Cache (`v0.7.1`) and Metrics (`v0.9.2`) because Root Switchable requires them, and Trashable (`v1.2.3`), which the dummy bundles directly. Accessible 0.55 does not require Trashable. Logs (`v0.8.1`) and Admin (`v2.24.0`) are dummy pins so the installed-app counts can be shown. Admin 2.24 needs FlatPack `v0.2.4`. Those are dummy-app dependencies, not gemspec dependencies of `recording_studio_pwa`. The dummy copies Recording Studio 6.9's events migration so `recording_studio_events.root_recording_id` is present before writes. Root recordings are created with `RecordingStudio.create_root_recording!`. `root_recording_for` only finds an existing root. Hosts on Recording Studio 7.8 must run the 7.4, 7.5, and 7.7 migrations if they have not. The dummy does not copy those core migrations. Hosts that move the dummy FlatPack pin to `v0.2.4` drop the manual `flat_pack/heroicons` importmap pin and any `flat-pack--icon` controller registration.
+The dummy still wires optional host addons that the demo shell uses: Accessible (`v0.55.0`) on Workspace, Root Switchable (`v0.16.1`) for the workspace switcher, Cache (`v0.7.1`) and Metrics (`v0.9.2`) because Root Switchable requires them, and Trashable (`v1.2.3`), which the dummy bundles directly. Accessible 0.55 does not require Trashable. Logs (`v0.8.1`) and Admin (`v2.24.0`) are dummy pins so the installed-app counts can be shown. Admin 2.24 needs FlatPack `v0.2.4` or newer. The dummy pins `v0.2.5`. Those are dummy-app dependencies, not gemspec dependencies of `recording_studio_pwa`. The dummy copies Recording Studio 6.9's events migration so `recording_studio_events.root_recording_id` is present before writes. Root recordings are created with `RecordingStudio.create_root_recording!`. `root_recording_for` only finds an existing root. Hosts on Recording Studio 7.8 must run the 7.4, 7.5, and 7.7 migrations if they have not. The dummy does not copy those core migrations. Hosts that move the dummy FlatPack pin to `v0.2.5` drop the manual `flat_pack/heroicons` importmap pin and any `flat-pack--icon` controller registration.
 
 This gem does not own web push, notifications, offline-first sync, a second admin, or per-gem mobile redesigns. Installed-app counts are widgets on Recording Studio Admin when that gem is loaded. This gem does not mount its own admin.
 
@@ -244,7 +244,7 @@ Recording Studio's default layout still puts `data-theme` on `<body>`. This gem 
 | PostgreSQL      | 16      |
 | TailwindCSS     | 4 (dummy host only) |
 | RecordingStudio | `>= 7.0, < 8.0` in the gemspec; dummy GitHub tag `v7.8.0` |
-| FlatPack        | `>= 0.1.133, < 1.0` in the gemspec; dummy GitHub tag `v0.2.4` |
+| FlatPack        | `>= 0.2.5, < 1.0` in the gemspec; dummy GitHub tag `v0.2.5` |
 | Accessible      | dummy GitHub tag `v0.55.0` (host demo only) |
 | Root Switchable | dummy GitHub tag `v0.16.1` (host demo only) |
 | Cache | dummy GitHub tag `v0.7.1` (required by Root Switchable) |
