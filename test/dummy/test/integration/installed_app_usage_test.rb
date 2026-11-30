@@ -163,7 +163,24 @@ class InstalledAppUsageTest < ActionDispatch::IntegrationTest
       assert_equal 4, RecordingStudioPwa::Usage.people_seen
       assert_equal 2, RecordingStudioPwa::Usage.active_people(since: 7.days.ago)
       assert_equal 3, RecordingStudioPwa::Usage.active_people(since: 30.days.ago)
+
+      labels = RecordingStudioPwa::Usage.daily_series(ending: Date.new(2026, 11, 30)).first[:data].pluck(:x)
+      assert_equal ["Nov 1", "Nov 30"], [labels.first, labels.last]
+      assert_equal 30, labels.size
+      assert_equal ["Nov 1", "Nov 7", "Nov 13", "Nov 19", "Nov 25", "Nov 30"], labels.reject(&:empty?)
+
+      devices = RecordingStudioPwa::Usage.platform_series.first[:data]
+      assert_equal 4, devices.sum { |point| point[:y] }
+      assert_equal 4, devices.find { |point| point[:x] == "Computer" }[:y]
     end
+
+    RecordingStudioPwa::DailyLaunchSummary.create!(
+      day: Date.new(2026, 11, 30),
+      root_recording_id: @root.id,
+      platform: "ios",
+      people: 40
+    )
+    assert_equal 4, RecordingStudioPwa::Usage.platform_series.first[:data].sum { |point| point[:y] }
   end
 
   test "retention drops people last seen more than 13 months ago" do
@@ -236,6 +253,21 @@ class InstalledAppUsageTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, ">1<"
+
+    get "/admin/sections/installed_app/widgets/widgets.recording_studio_pwa.daily",
+        params: { widget_usage_index: 3, widget_view_variant: "__default__" }
+
+    assert_response :success
+    assert_includes response.body, "tickAmount"
+    assert_includes response.body, "hideOverlappingLabels"
+    assert_includes response.body, Time.current.utc.to_date.strftime("%b %-d")
+
+    get "/admin/sections/installed_app/widgets/widgets.recording_studio_pwa.devices",
+        params: { widget_usage_index: 4, widget_view_variant: "__default__" }
+
+    assert_response :success
+    assert_includes response.body, "Apple"
+    assert_includes response.body, "&quot;y&quot;:1"
   end
 
   private

@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A monthly partitioned launch log, `recording_studio_pwa_launch_logs`, registered with Recording Studio Logs when that gem is loaded. One row per user per UTC day, with `root_recording_id`, `user_id`, and `platform`. Retention is 90 days
 - Daily aggregation `pwa/daily_active_users`, grouped by root and platform, counted as `people`
 - `RecordingStudioPwa::RetentionJob` and `rake recording_studio_pwa:prune_installed_people`, which drop people last seen more than 13 months ago
-- An `installed_app` admin section when Recording Studio Admin is loaded: people seen, the last 7 days, the last 30 days, each day, and by device
+- An `installed_app` admin section when Recording Studio Admin is loaded: people seen, the last 7 days, the last 30 days, each day, and by device. Each day uses short dates and six ticks. By device counts people, not launch days
 
 ### Changed
 - The manifest `id` is the scope. The manifest `start_url` is the configured path plus `?source=pwa`. In-app links stay on the configured path

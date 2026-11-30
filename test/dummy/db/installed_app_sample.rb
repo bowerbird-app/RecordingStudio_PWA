@@ -1,7 +1,15 @@
 # frozen_string_literal: true
 
 module InstalledAppSample
-  PLATFORMS = %w[ios android desktop other].freeze
+  # Weighted toward phones. 24 people: 9 Apple, 9 Android, 3 Computer, 3 Other.
+  PLATFORMS = %w[ios ios android android desktop ios android other].freeze
+  # Oldest day first. A rise, a soft dip, then a recovery. Neighboring days stay close.
+  LEVELS = [
+    6, 7, 7, 8, 9, 8, 9,
+    10, 11, 10, 12, 11, 12, 13,
+    12, 11, 10, 9, 8, 8, 9,
+    10, 10, 11, 12, 11, 12, 11, 10, 11
+  ].freeze
 
   module_function
 
@@ -46,13 +54,15 @@ module InstalledAppSample
 
     30.times do |ago|
       day = today - ago
-      total = 6 + ((ago * 3) % 9)
-      shares = {
-        "ios" => (total * 0.4).round,
-        "android" => (total * 0.3).round,
-        "desktop" => (total * 0.2).round
-      }
-      shares["other"] = total - shares.values.sum
+      total = daily_total(ago)
+      remaining = total
+      shares = {}
+      { "ios" => 0.45, "android" => 0.35, "desktop" => 0.15 }.each do |platform, share|
+        people = [ (total * share).round, remaining ].min
+        shares[platform] = people
+        remaining -= people
+      end
+      shares["other"] = remaining
       shares.each do |platform, people|
         next unless people.positive?
 
@@ -64,5 +74,9 @@ module InstalledAppSample
         )
       end
     end
+  end
+
+  def daily_total(ago)
+    LEVELS[LEVELS.length - 1 - ago]
   end
 end

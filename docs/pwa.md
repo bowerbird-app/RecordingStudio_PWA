@@ -153,7 +153,7 @@ recording_studio_admin_sections do
 end
 ```
 
-The widgets use site blast radius, so they show only for an Accessible admin on the admin root. People, this week, and this month come from the people table. Each day and by device come from the daily summary. Copy is under `recording_studio.pwa.admin`.
+The widgets use site blast radius, so they show only for an Accessible admin on the admin root. People, this week, this month, and by device come from the people table. By device is one person per row, using the device they used last. Each day comes from the daily summary. Dates read `Nov 4`. The chart sets `tickAmount` to 6, and only every sixth day plus the last day keeps a label, because a category axis still draws the rest on top of each other. Copy is under `recording_studio.pwa.admin`.
 
 Widget frames load through Turbo. Pin `@hotwired/turbo-rails`, import it from the host `application.js`, and pin the Admin controllers:
 

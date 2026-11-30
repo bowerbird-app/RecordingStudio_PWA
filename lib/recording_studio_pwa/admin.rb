@@ -37,7 +37,7 @@ module RecordingStudioPwa
         chart_type :area
         hide_change
         series { Usage.daily_series }
-        chart_options { { height: 220 } }
+        chart_options { Admin.daily_chart_options }
       end
 
       DEVICES = RecordingStudioAdmin::Widget.new("widgets.recording_studio_pwa.devices", blast_radius: :site) do
@@ -66,6 +66,18 @@ module RecordingStudioPwa
     end
 
     module_function
+
+    def daily_chart_options
+      {
+        height: 220,
+        xaxis: {
+          type: "category",
+          tickAmount: 6,
+          labels: { rotate: 0, hideOverlappingLabels: true }
+        },
+        grid: { padding: { left: 12, right: 20 } }
+      }
+    end
 
     def register!
       return unless defined?(::RecordingStudioAdmin)

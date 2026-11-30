@@ -57,4 +57,4 @@ en:
           info: "People who opened the installed app, one count per day."
         devices:
           title: "By device"
-          info: "Those daily counts for the last 30 days, split by device."
+          info: "People who have opened the installed app, by the device they used last."
