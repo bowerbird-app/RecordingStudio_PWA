@@ -4,6 +4,8 @@ module RecordingStudioPwa
   class Engine < ::Rails::Engine
     isolate_namespace RecordingStudioPwa
 
+    rake_tasks { load File.expand_path("../tasks/recording_studio_pwa.rake", __dir__) }
+
     class << self
       def apply_model_extensions(target)
         return unless target

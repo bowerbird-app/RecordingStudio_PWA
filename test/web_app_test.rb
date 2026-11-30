@@ -79,7 +79,8 @@ class WebAppTest < Minitest::Test
     assert_equal "/", RecordingStudioPwa.configuration.scope
     assert_equal "/", RecordingStudioPwa::WebApp.start_url
     assert_equal "/", RecordingStudioPwa::WebApp.scope
-    assert_equal "/", RecordingStudioPwa.web_app_manifest.fetch("start_url")
+    assert_equal "/?source=pwa", RecordingStudioPwa.web_app_manifest.fetch("start_url")
+    assert_equal "/", RecordingStudioPwa.web_app_manifest.fetch("id")
     assert_equal "/", RecordingStudioPwa.web_app_manifest.fetch("scope")
 
     RecordingStudioPwa.configuration.start_url = "/app"
@@ -87,6 +88,8 @@ class WebAppTest < Minitest::Test
 
     assert_equal "/app", RecordingStudioPwa::WebApp.start_url
     assert_equal "/app/", RecordingStudioPwa::WebApp.scope
+    assert_equal "/app?source=pwa", RecordingStudioPwa.web_app_manifest.fetch("start_url")
+    assert_equal "/app/", RecordingStudioPwa.web_app_manifest.fetch("id")
 
     RecordingStudioPwa.configuration.start_url = "app"
     RecordingStudioPwa.configuration.scope = "javascript:alert(1)"

@@ -13,9 +13,18 @@ require "recording_studio_pwa/install_slice"
 require "recording_studio_pwa/install_copy"
 require "recording_studio_pwa/plugin_directory"
 require "recording_studio_pwa/host_install"
+require "recording_studio_pwa/platforms"
+require "recording_studio_pwa/current_root"
+require "recording_studio_pwa/record_launch"
+require "recording_studio_pwa/usage"
+require "recording_studio_pwa/retention"
+require "recording_studio_pwa/logs_registration"
 
 module RecordingStudioPwa
   INSTALL_PATH = "/pwa/install"
+  LAUNCH_PATH = "/pwa/launches"
+  LAUNCH_AGGREGATION = "pwa/daily_active_users"
+  LOG_OWNER = "recording_studio_pwa"
 
   class << self
     def configuration
@@ -37,6 +46,15 @@ module RecordingStudioPwa
     def prepare
       register_slice(InstallSlice)
       PluginDirectory.sync
+      LogsRegistration.sync
+      register_admin
+    end
+
+    def register_admin
+      return unless defined?(::RecordingStudioAdmin)
+
+      require "recording_studio_pwa/admin"
+      Admin.register!
     end
 
     def register_service_worker_extension(partial_path)

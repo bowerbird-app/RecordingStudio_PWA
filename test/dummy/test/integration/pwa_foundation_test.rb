@@ -163,7 +163,8 @@ class PwaFoundationTest < ActionDispatch::IntegrationTest
     assert_response :success
     manifest = JSON.parse(response.body)
 
-    assert_equal "/", manifest.fetch("start_url")
+    assert_equal "/?source=pwa", manifest.fetch("start_url")
+    assert_equal "/", manifest.fetch("id")
     assert_equal "/", manifest.fetch("scope")
     assert_equal "standalone", manifest.fetch("display")
     assert_equal "#333333", manifest.fetch("theme_color")
@@ -181,7 +182,8 @@ class PwaFoundationTest < ActionDispatch::IntegrationTest
     assert_equal "application/json", response.media_type
     manifest = JSON.parse(response.body)
     assert_equal "Recording Studio PWA", manifest.fetch("name")
-    assert_equal "/", manifest.fetch("start_url")
+    assert_equal "/?source=pwa", manifest.fetch("start_url")
+    assert_equal "/", manifest.fetch("id")
   end
 
   test "service worker does not register web push and skips authenticated html" do
@@ -201,9 +203,10 @@ class PwaFoundationTest < ActionDispatch::IntegrationTest
     template = RecordingStudioPwa::Engine.root.join("app/views/pwa/service-worker.js.erb")
     digest = Digest::SHA256.file(template).hexdigest
 
-    assert_equal "f27ea454e820d1ed9525ce77c697d2da39e75da0e68aafa6681de898de2576a7", digest
+    assert_equal "b1578966c5154fabafb74d9b1db86b58668a0729ebbfbd879aa1438e608b55b7", digest
     assert_empty RecordingStudioPwa::InstallSlice.service_worker_routes
     refute_includes RecordingStudioPwa::Configuration::DEFAULTS.fetch(:public_page_paths), RecordingStudioPwa::INSTALL_PATH
+    refute_includes RecordingStudioPwa::Configuration::DEFAULTS.fetch(:public_page_paths), RecordingStudioPwa::LAUNCH_PATH
   end
 
   test "service worker output is unchanged when no extensions are registered" do

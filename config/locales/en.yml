@@ -39,3 +39,22 @@ en:
             steps:
               - "Open this page in Chrome or Edge."
               - "Tap Install above. If you don't see it, use the install icon in the address bar."
+      admin:
+        section:
+          title: "Installed app"
+          subtitle: "People who open this site from their home screen or Dock."
+        people:
+          title: "People"
+          info: "Everyone who has opened the installed app. We drop anyone quiet for 13 months."
+        week:
+          title: "This week"
+          info: "Opened the installed app in the last 7 days."
+        month:
+          title: "This month"
+          info: "Opened the installed app in the last 30 days."
+        daily:
+          title: "Each day"
+          info: "People who opened the installed app, one count per day."
+        devices:
+          title: "By device"
+          info: "Those daily counts for the last 30 days, split by device."

@@ -1,6 +1,6 @@
 # Recording Studio PWA
 
-A Recording Studio addon that gives a host app one installable Progressive Web App. This gem is `recording_studio_pwa` (`RecordingStudioPwa`) and works with Recording Studio >= 7.0 (dummy runs on core 7.8.0).
+A Recording Studio addon that gives a host app one installable Progressive Web App. This gem is `recording_studio_pwa` (`RecordingStudioPwa`) and works with Recording Studio >= 7.0, < 8.0 (dummy runs on core 7.8.0).
 
 Hosts stay thin. This gem owns the host-level shell: manifest, service worker, icons, theme color, the install page, and a layout wrap around Recording Studio's default layout. Other gems add a slice later.
 
@@ -14,17 +14,30 @@ Other gems append to the host service worker through `RecordingStudioPwa.registe
 - **Rails 8 PWA routes** — this gem owns the `rails/pwa#manifest` and `#service_worker` views; hosts enable the routes
 - **Layout wrap** — `RecordingStudioPwa::UsesPwaLayout` wraps `recording_studio/default_layout` and does not copy PageNav, flash, Open Graph, or FlatPack CSS
 - **Install page** — `GET /pwa/install` when a recordable type enables the `:install` slice, with an Install button when the browser can prompt
+- **Installed app usage** — a signed-in launch report, a per-person last-seen row, and a daily log. Admin shows the counts when Recording Studio Admin is loaded
 - **Slice API** — the gem registers the install slice; hosts enable it per recordable type. Installing the gem does not opt a host in
 - **Recording Studio** (`>= 7.0, < 8.0` in the gemspec; dummy GitHub tag `v7.8.0`)
-- **FlatPack** UI (`>= 0.1.133, < 1.0` in the gemspec; dummy GitHub tag `v0.2.0`)
+- **FlatPack** UI (`>= 0.1.133, < 1.0` in the gemspec; dummy GitHub tag `v0.2.4`)
 - **Rails** 8.1
 - **Dummy app** (`test/dummy/`) with Devise sign-in, host name **Recording Studio PWA**, charcoal host icons, the Template Demo at `/`, the gem install page at `/pwa/install` (Workspace enables `:install`), and FlatPack's rounded theme on `<html>`
 
 Authenticated dummy pages use the PWA wrap around Recording Studio's shared default layout (`recording_studio_layout` via `RecordingStudioPwa::UsesPwaLayout`) plus FlatPack CSS and JS. Devise keeps its own sign-in layout and still receives the PWA head tags. Dummy `/docs/*` pages stay in the dummy app as a host-app sandbox; they are not the product README.
 
-The dummy still wires optional host addons that the demo shell uses: Accessible (`v0.55.0`) on Workspace, Root Switchable (`v0.16.1`) for the workspace switcher, Cache (`v0.7.1`) and Metrics (`v0.9.2`) because Root Switchable requires them, and Trashable (`v1.2.3`), which the dummy bundles directly. Accessible 0.55 does not require Trashable. Those are dummy-app dependencies, not gemspec dependencies of `recording_studio_pwa`. The dummy copies Recording Studio 6.9's events migration so `recording_studio_events.root_recording_id` is present before writes. Root recordings are created with `RecordingStudio.create_root_recording!`. `root_recording_for` only finds an existing root. Hosts on Recording Studio 7.8 must run the 7.4, 7.5, and 7.7 migrations if they have not. The dummy does not copy those core migrations. Hosts that move the dummy FlatPack pin to `v0.2.0` drop the manual `flat_pack/heroicons` importmap pin and any `flat-pack--icon` controller registration.
+The dummy still wires optional host addons that the demo shell uses: Accessible (`v0.55.0`) on Workspace, Root Switchable (`v0.16.1`) for the workspace switcher, Cache (`v0.7.1`) and Metrics (`v0.9.2`) because Root Switchable requires them, and Trashable (`v1.2.3`), which the dummy bundles directly. Accessible 0.55 does not require Trashable. Logs (`v0.8.1`) and Admin (`v2.24.0`) are dummy pins so the installed-app counts can be shown. Admin 2.24 needs FlatPack `v0.2.4`. Those are dummy-app dependencies, not gemspec dependencies of `recording_studio_pwa`. The dummy copies Recording Studio 6.9's events migration so `recording_studio_events.root_recording_id` is present before writes. Root recordings are created with `RecordingStudio.create_root_recording!`. `root_recording_for` only finds an existing root. Hosts on Recording Studio 7.8 must run the 7.4, 7.5, and 7.7 migrations if they have not. The dummy does not copy those core migrations. Hosts that move the dummy FlatPack pin to `v0.2.4` drop the manual `flat_pack/heroicons` importmap pin and any `flat-pack--icon` controller registration.
 
-This gem does not own web push, notifications, offline-first sync, a second admin, or per-gem mobile redesigns.
+This gem does not own web push, notifications, offline-first sync, a second admin, or per-gem mobile redesigns. Installed-app counts are widgets on Recording Studio Admin when that gem is loaded. This gem does not mount its own admin.
+
+## Installed app usage
+
+The manifest `id` is the scope. `start_url` in the manifest is the configured path plus `?source=pwa`. In-app links, including the install page Home link, stay on the configured path. A browser visit is not an installed-app launch.
+
+The layout sends one POST to `/pwa/launches` per signed-in session when the window is an installed app (`navigator.standalone`, or a standalone, fullscreen, minimal-ui, or window-controls-overlay display mode) or the session already saw `?source=pwa`. Signed-out visitors are not reported. The body is `{ "platform": "ios" | "android" | "desktop" | "other" }` and includes the CSRF token.
+
+The endpoint answers 204. Anonymous requests do nothing. A signed-in request upserts `recording_studio_pwa_installed_people` (one row per user: `user_id`, `first_seen_at`, `last_seen_at`, `platform`) and updates that row at most once per UTC day. When Recording Studio Logs is loaded and the current root is known, it also writes one `recording_studio_pwa_launch_logs` row per user per UTC day (`occurred_at` is that UTC midnight) with `root_recording_id`, `user_id`, and `platform`. The current root comes from `config.current_root` or, when present, the root switcher. No root still saves the person and skips the log. The log keeps rows for 90 days. The aggregation `pwa/daily_active_users` counts people per root and platform into `recording_studio_pwa_daily_launch_summaries`. Logs publishes that summary to Metrics because it groups by the root and the measurement is a count. Metrics rejects `group_by` on that published series, so the device split is read from the summary table.
+
+`RecordingStudioPwa::Retention.prune!` deletes people last seen more than 13 months ago. Hosts schedule `RecordingStudioPwa::RetentionJob` or `rake recording_studio_pwa:prune_installed_people`. Logs expiration is separate: schedule Logs partition maintenance, daily aggregation, then retention cleanup. Copy the migrations with `bin/rails generate recording_studio_pwa:migrations`. For the log, install `recording_studio_logs` and run `bin/rails generate recording_studio_logs:migrations` first.
+
+Admin, when loaded, registers the `installed_app` section. Enable it on the admin root. The section is site-wide: people seen, people in the last 7 days, people in the last 30 days, each day, and by device. The service worker does not cache `/pwa/launches` or signed-in pages. Do not add that path to `public_page_paths`.
 
 ## Quick Start
 
@@ -231,15 +244,17 @@ Recording Studio's default layout still puts `data-theme` on `<body>`. This gem 
 | PostgreSQL      | 16      |
 | TailwindCSS     | 4 (dummy host only) |
 | RecordingStudio | `>= 7.0, < 8.0` in the gemspec; dummy GitHub tag `v7.8.0` |
-| FlatPack        | `>= 0.1.133, < 1.0` in the gemspec; dummy GitHub tag `v0.2.0` |
+| FlatPack        | `>= 0.1.133, < 1.0` in the gemspec; dummy GitHub tag `v0.2.4` |
 | Accessible      | dummy GitHub tag `v0.55.0` (host demo only) |
 | Root Switchable | dummy GitHub tag `v0.16.1` (host demo only) |
 | Cache | dummy GitHub tag `v0.7.1` (required by Root Switchable) |
 | Metrics | dummy GitHub tag `v0.9.2` (required by Root Switchable) |
+| Logs | dummy GitHub tag `v0.8.1` (installed-app daily counts; not a gemspec dependency) |
+| Admin | dummy GitHub tag `v2.24.0` (installed-app section; not a gemspec dependency) |
 | Trashable | dummy GitHub tag `v1.2.3` (the dummy bundles it directly; Accessible 0.55 does not require it) |
 | Devise          | latest  |
 
-The dummy Gemfile keeps `github:` sources so Bundler can fetch those gems. The gemspec declares `recording_studio` and `flat_pack` so host apps get those runtime dependencies even when GitHub is the fetch source. The gemspec does not depend on `recording_studio_admin`.
+The dummy Gemfile keeps `github:` sources so Bundler can fetch those gems. The gemspec declares `recording_studio` and `flat_pack` so host apps get those runtime dependencies even when GitHub is the fetch source. The gemspec does not depend on `recording_studio_admin`, `recording_studio_logs`, or `recording_studio_metrics`.
 
 ## Cloud Agent boot
 

@@ -28,6 +28,10 @@ function isPublicPage(url) {
   return PUBLIC_PAGE_PATHS.has(url.pathname);
 }
 
+function isLaunchReport(url) {
+  return url.pathname === <%= raw RecordingStudioPwa::LAUNCH_PATH.to_json %>;
+}
+
 function isHtmlNavigation(request) {
   if (request.mode === "navigate") {
     return true;
@@ -84,6 +88,10 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) {
+    return;
+  }
+
+  if (isLaunchReport(url)) {
     return;
   }
 

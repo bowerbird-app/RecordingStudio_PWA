@@ -103,7 +103,7 @@ The worker caches FlatPack assets and host-configured public pages only. It does
 
 Other gems append to the worker by calling `RecordingStudioPwa.register_service_worker_extension(partial_path)` (idempotent). The layout head sets `window.RecordingStudioPwa.serviceWorkerReady` when service workers are supported.
 
-Add public paths in configuration. Do not list pages that require a signed-in session:
+Add public paths in configuration. Do not list pages that require a signed-in session, and do not list `/pwa/launches`. The worker returns before any cache when the path is `/pwa/launches`, including a GET. POST requests are already ignored because the worker only handles GET.
 
 ```ruby
 RecordingStudioPwa.configure do |config|
@@ -111,10 +111,59 @@ RecordingStudioPwa.configure do |config|
   config.start_url = "/"
   config.layout = "recording_studio_pwa"
   config.public_page_paths = ["/users/sign_in"]
+  # Optional. Return the root recording for this request, or nil.
+  # config.current_root = ->(controller) { controller.current_root_recording }
 end
 ```
 
-Configuration is host PWA chrome plus `plugin_directory` (default `false`). The chrome keys are `name`, `short_name`, `description`, theme colors, `start_url`, `scope`, `display`, `icon_path`, `public_page_paths`, and `layout`. There is no `api_key`, `timeout`, or `enable_feature_x`.
+Configuration is host PWA chrome plus `plugin_directory` (default `false`) and `current_root`. The chrome keys are `name`, `short_name`, `description`, theme colors, `start_url`, `scope`, `display`, `icon_path`, `public_page_paths`, and `layout`. There is no `api_key`, `timeout`, or `enable_feature_x`. `start_url` stays a same-origin path. The manifest adds `?source=pwa` itself.
+
+## Installed app usage
+
+A signed-in installed app reports itself once per session. The report is `POST /pwa/launches` with a platform of `ios`, `android`, `desktop`, or `other`. The endpoint is drawn on the host next to the install route and is not gated by the `:install` slice. Anonymous requests get 204 and write nothing.
+
+Detection is `navigator.standalone`, a display mode of `standalone`, `fullscreen`, `minimal-ui`, or `window-controls-overlay`, or `?source=pwa` stored in `sessionStorage` for the rest of that window. The manifest `start_url` carries `?source=pwa`. The manifest `id` is the scope, so that query does not create a second installed app. `RecordingStudioPwa.start_url` stays the configured path for in-app links.
+
+Two tables:
+
+| Table | What it stores |
+| --- | --- |
+| `recording_studio_pwa_installed_people` | One row per user. `user_id`, `first_seen_at`, `last_seen_at`, `platform`. Updated at most once per UTC day. Rows last seen more than 13 months ago are deleted by `RecordingStudioPwa::Retention.prune!`. |
+| `recording_studio_pwa_launch_logs` | One row per user per UTC day when Logs is loaded and a current root exists. `occurred_at` is that UTC midnight. `root_recording_id`, `user_id`, `platform`. Retention is 90 days. Partitioned by month. |
+
+Set the current root with `config.current_root`, a lambda that receives the controller and returns a root recording. When that is unset, the gem asks the root switcher if the controller has `current_root_recording`. A missing root still saves the person.
+
+Logs registration runs only when `RecordingStudioLogs` is defined. The aggregation name is `pwa/daily_active_users`. It groups by `root_recording_id` and `platform` and counts `people`. The summary table is `recording_studio_pwa_daily_launch_summaries`. One raw row per person per day makes that count the daily active users. Logs has no distinct count. When Metrics is loaded, Logs publishes the summary as a timeseries scoped by root. The device chart reads the summary directly, because a Logs-published series rejects `group_by`.
+
+Schedule, after Logs is installed:
+
+- `RecordingStudioLogs::PartitionMaintenanceJob`
+- `RecordingStudioLogs::DailyAggregationJob` (yesterday UTC)
+- `RecordingStudioLogs::RetentionCleanupJob` after aggregation
+- `RecordingStudioPwa::RetentionJob` or `rake recording_studio_pwa:prune_installed_people`
+
+Ship the gem migrations into the host. The launch-log migration and the summary migration call `RecordingStudioLogs::Schema`, so install Logs and generate its run-table migrations before those two. The people table does not need Logs. The gem still boots when Logs, Metrics, and Admin are absent.
+
+Admin registration runs only when `RecordingStudioAdmin` is defined. The section key is `installed_app`. Enable it on the admin root:
+
+```ruby
+recording_studio_admin_sections do
+  section :root
+  section :installed_app
+end
+```
+
+The widgets use site blast radius, so they show only for an Accessible admin on the admin root. People, this week, and this month come from the people table. Each day and by device come from the daily summary. Copy is under `recording_studio.pwa.admin`.
+
+Widget frames load through Turbo. Pin `@hotwired/turbo-rails`, import it from the host `application.js`, and pin the Admin controllers:
+
+```ruby
+pin_all_from RecordingStudioAdmin::Engine.root.join("app/javascript/recording_studio_admin/controllers"), under: "controllers/recording_studio_admin", to: "recording_studio_admin/controllers", preload: false
+```
+
+If Root Switchable would pick a workspace, set Admin `current_root_recording_resolver` to the same admin-root recording as `access_recording_resolver`. A different current root is rejected.
+
+The stored fields are user id, timestamps, platform, and root id. There is no name, email, user agent, or IP address.
 
 ## Dummy app
 
@@ -125,6 +174,7 @@ Configuration is host PWA chrome plus `plugin_directory` (default `false`). The 
 - `/` is still the Template Demo on Recording Studio's default layout. That page is dummy chrome, not a product screen.
 - `/pwa/install` is the gem install page on the same layout. The page title is **Install App**. Device steps live in a FlatPack accordion (iPhone, Android, Mac, PC). Signed-out visitors can open it. The **Install** button stays hidden until the browser fires `beforeinstallprompt`.
 - `/manifest` and `/service-worker` are the Rails PWA endpoints. `/manifest` returns JSON, including when the request `Accept` is `text/html` (via the gem's `pwa/manifest.html.erb`)
-- Workspace enables `:install`; Folder and Page do not
+- Workspace enables `:install`; Folder and Page do not. Admin root enables the `installed_app` admin section. The dummy import map pins Turbo and the Admin controllers so the widget frames load. Sign in as `admin@admin.com` and open `/admin/sections/installed_app`. Development seeds include sample people and daily counts
+- The service worker does not cache `/pwa/launches`
 
 Review shots live in `docs/dummy-shots/`. The closed product shot is `pwa-install-slice.png`. The iPhone steps are `pwa-install-iphone.png`. The Chrome Install button is `pwa-install-android.png`. Mac and PC open-panel shots are `pwa-install-mac.png` and `pwa-install-pc.png` (phone-width `/pwa/install`, PageNav cropped). `pwa-beforeinstallprompt.png` is extra browser chrome only when the dialog shows Recording Studio PWA and the charcoal icon.

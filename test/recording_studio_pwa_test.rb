@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioPwaTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.11.0", ::RecordingStudioPwa::VERSION
+    assert_equal "0.12.0", ::RecordingStudioPwa::VERSION
   end
 
   def test_engine_exists
@@ -37,7 +37,9 @@ class RecordingStudioPwaTest < Minitest::Test
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_cache", tag: "v0.7.1"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_metrics", tag: "v0.9.2"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_trashable", tag: "v1.2.3"'
-    assert_includes gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.0"'
+    assert_includes gemfile, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.4"'
+    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.1"'
+    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_admin", tag: "v2.24.0"'
     assert_includes gemfile, 'gem "msgpack", ">= 1.8.7"'
     assert_includes gemfile, 'gem "puma", ">= 8.0.3"'
     assert_includes root_gemfile,
@@ -60,6 +62,10 @@ class RecordingStudioPwaTest < Minitest::Test
     refute_includes install_page, "flat_pack/heroicons"
     refute_includes install_page, "icon_controller"
     assert_includes importmap, "controllers/flat_pack"
+    assert_includes importmap, "@hotwired/turbo-rails"
+    assert_includes importmap, "controllers/recording_studio_admin"
+    application = File.read(File.expand_path("dummy/app/javascript/application.js", __dir__))
+    assert_includes application, 'import "@hotwired/turbo-rails"'
   end
 
   def test_template_does_not_ship_copied_core_hooks_or_base_service
@@ -166,7 +172,8 @@ class RecordingStudioPwaTest < Minitest::Test
     initializer_source = File.read(initializer_path)
 
     assert_includes initializer_source, "config.require_recordable_declarations = true"
-    assert_includes initializer_source, "config.recordable_types = [ \"Workspace\", \"Folder\", \"Page\" ]"
+    assert_includes initializer_source,
+                    "config.recordable_types = [ \"Workspace\", \"Folder\", \"Page\", \"AdminRoot\" ]"
     assert_includes initializer_source, 'config.app_name = "Recording Studio PWA"'
     assert_includes initializer_source, "config.authorize_write"
     assert_includes initializer_source, "root_recording.nil?"
@@ -197,7 +204,7 @@ class RecordingStudioPwaTest < Minitest::Test
 
     assert_includes readme, "RecordingStudio"
     assert_includes readme, "v7.8.0"
-    assert_includes readme, "v0.2.0"
+    assert_includes readme, "v0.2.4"
     assert_includes readme, "v0.55.0"
     assert_includes readme, "v1.2.3"
     assert_includes readme, "the dummy bundles it directly"
