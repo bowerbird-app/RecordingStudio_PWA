@@ -7,6 +7,8 @@ class InstalledAppUsageTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
 
   setup do
+    RecordingStudioPwa::InstalledPerson.delete_all
+    RecordingStudioPwa::DailyLaunchSummary.delete_all
     @user = User.create!(
       email: "pwa-usage-#{SecureRandom.hex(4)}@example.com",
       password: "Password123!",
@@ -210,10 +212,7 @@ class InstalledAppUsageTest < ActionDispatch::IntegrationTest
   end
 
   test "admin section shows installed app counts" do
-    admin_root = AdminRoot.find_or_create_by!(name: "Admin")
-    recording = RecordingStudio.create_root_recording!(admin_root, actor: @user)
-    result = RecordingStudioAccessible.bootstrap_owner_access!(recording: recording, actor: @user)
-    raise result.error if result.respond_to?(:failure?) && result.failure?
+    grant_installed_app_admin!(@user)
 
     RecordingStudioPwa::InstalledPerson.create!(
       user_id: @user.id,
@@ -237,5 +236,34 @@ class InstalledAppUsageTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, ">1<"
+  end
+
+  private
+
+  def grant_installed_app_admin!(actor)
+    admin_root = AdminRoot.find_or_create_by!(name: "Admin")
+    recording = RecordingStudio::Recording.kept.find_by(recordable: admin_root)
+    if recording.nil?
+      recording = RecordingStudio.create_root_recording!(admin_root, actor: actor)
+      result = RecordingStudioAccessible.bootstrap_owner_access!(recording: recording, actor: actor)
+      raise result.error if result.respond_to?(:failure?) && result.failure?
+
+      return
+    end
+
+    return if RecordingStudioAccessible.authorized?(actor: actor, recording: recording, role: :admin)
+
+    manager = User.find_by!(email: "admin@admin.com")
+    previous_actor = Current.actor
+    Current.actor = manager
+    result = RecordingStudioAccessible.grant_access(
+      recording: recording,
+      actor: actor,
+      role: :admin,
+      manager_actor: manager
+    )
+    raise result.error if result.respond_to?(:failure?) && result.failure?
+  ensure
+    Current.actor = previous_actor if binding.local_variable_defined?(:previous_actor)
   end
 end
