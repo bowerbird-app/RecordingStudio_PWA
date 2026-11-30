@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The manifest `id` is the scope. The manifest `start_url` is the configured path plus `?source=pwa`. In-app links stay on the configured path
 - README states the gemspec range `recording_studio` `>= 7.0`, `< 8.0`
 - Dummy pins: FlatPack `v0.2.4`, Logs `v0.8.1`, Admin `v2.24.0`. The gemspec does not depend on Logs, Metrics, or Admin
+- Dummy Ruby is `3.3.14`. Puma, net-ssh, websocket-driver, and Brakeman are on the current patched releases
 
 ### Upgrade notes
 - Bump to `0.12.0`
