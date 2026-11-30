@@ -171,7 +171,7 @@ class InstalledAppUsageTest < ActionDispatch::IntegrationTest
       assert labels.none?(&:empty?)
 
       chart_options = RecordingStudioPwa::Admin.daily_chart_options
-      assert_equal 6, chart_options[:max_category_labels]
+      assert_equal 4, chart_options[:max_category_labels]
       assert_equal labels, chart_options.dig(:xaxis, :categories)
       assert_equal "dataPoints", chart_options.dig(:xaxis, :tickAmount)
       assert_equal false, chart_options.dig(:xaxis, :labels, :hideOverlappingLabels)
@@ -267,7 +267,7 @@ class InstalledAppUsageTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :success
-    assert_includes response.body, "max-category-labels-value=\"6\""
+    assert_includes response.body, "max-category-labels-value=\"4\""
     assert_match(/hideOverlappingLabels(?:\\?&quot;|\\?")?:false/, response.body)
     assert_includes response.body, "Nov 1"
     assert_includes response.body, "Nov 15"

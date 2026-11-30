@@ -72,7 +72,7 @@ module RecordingStudioPwa
       axis_labels = { rotate: 0, hideOverlappingLabels: false }
       {
         height: 220,
-        max_category_labels: 6,
+        max_category_labels: 4,
         xaxis: { type: "category", tickAmount: "dataPoints", categories: labels, labels: axis_labels },
         grid: { padding: { left: 12, right: 20 } }
       }
