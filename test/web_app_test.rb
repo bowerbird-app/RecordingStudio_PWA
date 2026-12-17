@@ -104,6 +104,27 @@ class WebAppTest < Minitest::Test
     assert_equal "/", RecordingStudioPwa.configuration.scope
   end
 
+  def test_manifest_omits_screenshots_when_empty
+    RecordingStudioPwa.configuration.screenshots = []
+
+    refute RecordingStudioPwa.web_app_manifest.key?("screenshots")
+    assert_equal [], RecordingStudioPwa::WebApp.screenshots
+  end
+
+  def test_manifest_includes_stringified_screenshots
+    RecordingStudioPwa.configuration.screenshots = [
+      { src: "/pwa/narrow.png", sizes: "320x640", type: "image/png", form_factor: :narrow },
+      { "src" => "/pwa/wide.png", "sizes" => "1280x720", "form_factor" => "wide" }
+    ]
+
+    screenshots = RecordingStudioPwa.web_app_manifest.fetch("screenshots")
+    assert_equal [
+      { "src" => "/pwa/narrow.png", "sizes" => "320x640", "type" => "image/png", "form_factor" => :narrow },
+      { "src" => "/pwa/wide.png", "sizes" => "1280x720", "form_factor" => "wide" }
+    ], screenshots
+    assert_equal screenshots, RecordingStudioPwa::WebApp.screenshots
+  end
+
   def test_head_partial_binds_web_app_name_helper
     head = File.read(File.expand_path("../app/views/recording_studio/_default_layout_head.html.erb", __dir__))
 

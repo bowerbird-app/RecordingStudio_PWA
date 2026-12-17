@@ -35,7 +35,7 @@ module RecordingStudioPwa
       def apply_extensions(target, extensions)
         return unless target
 
-        applied = target.instance_variable_get(:@recording_studio_pwa_applied_extensions) || identity_hash
+        applied = target.instance_variable_get(:@recording_studio_pwa_applied_extensions) || {}.compare_by_identity
 
         extensions.flatten.compact.each do |extension|
           next if applied[extension]
@@ -48,12 +48,7 @@ module RecordingStudioPwa
       end
 
       def extension_keys_for(target)
-        names = [target.name, target.name&.demodulize].compact.uniq
-        names.map(&:to_sym)
-      end
-
-      def identity_hash
-        {}.compare_by_identity
+        [target.name, target.name&.demodulize].compact.uniq.map(&:to_sym)
       end
     end
 
@@ -95,6 +90,9 @@ module RecordingStudioPwa
       HostInstall.pin_importmap(app)
       HostInstall.expose_javascript(app)
       HostInstall.draw(app)
+    end
+
+    initializer "recording_studio_pwa.prepare", after: :initialize_i18n do
       config.to_prepare { HostInstall.prepare }
     end
 

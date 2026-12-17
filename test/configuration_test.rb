@@ -48,6 +48,7 @@ class ConfigurationTest < Minitest::Test
     assert_equal "standalone", configuration.display
     assert_equal "recording_studio_pwa", configuration.layout
     assert_equal false, configuration.plugin_directory
+    assert_equal [], configuration.screenshots
     assert_instance_of RecordingStudio::Hooks, configuration.hooks
     refute_respond_to configuration, :api_key
     refute_respond_to configuration, :enable_feature_x
@@ -71,6 +72,20 @@ class ConfigurationTest < Minitest::Test
     assert_equal 2, result.fetch(:hooks_registered).fetch(:before_initialize)
     assert_equal 1, result.fetch(:hooks_registered).fetch(:after_service)
     assert_equal @configuration.hooks.registered_counts, result.fetch(:hooks_registered)
+  end
+
+  def test_screenshots_default_to_empty_and_merge_into_to_h
+    assert_equal [], @configuration.to_h.fetch(:screenshots)
+
+    @configuration.merge!(screenshots: [{ src: "/narrow.png", sizes: "320x640" }])
+    assert_equal [{ src: "/narrow.png", sizes: "320x640" }], @configuration.screenshots
+    assert_equal [{ src: "/narrow.png", sizes: "320x640" }], @configuration.to_h.fetch(:screenshots)
+
+    @configuration.merge!("screenshots" => [{ "src" => "/wide.png", "form_factor" => "wide" }])
+    assert_equal [{ "src" => "/wide.png", "form_factor" => "wide" }], @configuration.screenshots
+
+    @configuration.screenshots = nil
+    assert_equal [], @configuration.screenshots
   end
 
   def test_plugin_directory_coerces_falsey_strings

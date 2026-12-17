@@ -55,6 +55,10 @@ module RecordingStudioPwa
       RecordingStudioPwa.enabled_slices.flat_map { |klass| Array(klass.shortcuts) }.map { |item| stringify_keys(item) }
     end
 
+    def screenshots
+      Array(RecordingStudioPwa.configuration.screenshots).compact.map { |item| stringify_keys(item) }
+    end
+
     def share_target
       target = RecordingStudioPwa.enabled_slices.map(&:share_target).compact.first
       stringify_keys(target) if target
@@ -75,6 +79,7 @@ module RecordingStudioPwa
       payload = base_manifest
       payload["shortcuts"] = shortcuts if shortcuts.any?
       payload["share_target"] = share_target if share_target.present?
+      payload["screenshots"] = screenshots if screenshots.any?
       payload
     end
 

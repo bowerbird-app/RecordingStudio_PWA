@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-17
+
+### Fixed
+- Plugins directory copy no longer caches `Translation missing:` for `plugin_name` and `plugin_description`. `HostInstall.prepare` / `PluginDirectory.sync` run in `to_prepare` after Rails `initialize_i18n`, and `PluginDirectory.text` falls back to the gem English locale file so a too-early lookup cannot store the missing-translation string
+
+### Added
+- `viewer_action: true` on the `:pwa` Plugins row so workspace members with `:view` see the Install action (requires `recording_studio_plugins` 0.14.2)
+- `config.screenshots` (default `[]`). When any screenshots are set, `WebApp.manifest` includes a string-keyed `"screenshots"` array. An empty list omits the key
+
+### Upgrade notes
+- Bump to `0.13.0`. No migration
+- Hosts that monkey-patched `PluginDirectory` for missing translations, `viewer_action`, or manifest screenshots can delete those patches
+- Set `config.plugin_directory = true` as before. The Install row is a viewer action; Plugins 0.14.2 shows it to `:view` members, not only editors
+- Optional Web App Manifest screenshots:
+
+  ```ruby
+  RecordingStudioPwa.configure do |config|
+    config.screenshots = [
+      { src: "/pwa/narrow.png", sizes: "320x640", type: "image/png", form_factor: "narrow" }
+    ]
+  end
+  ```
+
 ## [0.12.1] - 2026-11-30
 
 ### Changed
@@ -385,7 +408,11 @@ First release of `recording_studio_pwa` after renaming the copied Recording Stud
 - If the dummy-style host still uses Accessible, pin `recording_studio_accessible` to `v0.7.0`
 - Keep `data-theme="rounded"` on the `<html>` element. If you use Recording Studio's default layout, render the `recording_studio/default_layout_head` hook so the theme is copied onto `<html>`
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.12.1...v0.13.0
+[0.12.1]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.12.0...v0.12.1
+[0.12.0]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.11.0...v0.12.0
+[0.11.0]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.9.2...v0.10.0
 [0.9.2]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.9.1...v0.9.2
 [0.9.1]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.9.0...v0.9.1

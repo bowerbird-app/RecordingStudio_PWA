@@ -17,6 +17,8 @@ RecordingStudioPwa.configure do |config|
   # config.public_page_paths = ["/users/sign_in"]
   # Lists this gem in the Plugins directory when recording_studio_plugins is loaded.
   # config.plugin_directory = true
+  # Optional Web App Manifest screenshots. Empty omits the key.
+  # config.screenshots = [{ src: "/pwa/narrow.png", sizes: "320x640", type: "image/png", form_factor: "narrow" }]
 end
 
 # The gem registers RecordingStudioPwa::InstallSlice. Enable it per type:

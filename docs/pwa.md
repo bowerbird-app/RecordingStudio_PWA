@@ -95,7 +95,7 @@ RecordingStudioPwa.configure do |config|
 end
 ```
 
-The default is `false`. The row key is `:pwa`, the name is **Install app**, the owner is `recording_studio_pwa`, and the action is **Install** pointing at `/pwa/install`. Registration runs in `to_prepare` and replaces the same row on reload. Turning the flag off removes that row. The directory shows the action only to workspace members who can edit. That is a Plugins limitation.
+The default is `false`. The row key is `:pwa`, the name is **Install app**, the owner is `recording_studio_pwa`, and the action is **Install** pointing at `/pwa/install`. The row is a `viewer_action`, so Plugins 0.14.2 shows it to workspace members with `:view`. Registration runs in `to_prepare` after Rails has loaded I18n locales, and replaces the same row on reload. Turning the flag off removes that row.
 
 ## Service worker
 
@@ -111,12 +111,14 @@ RecordingStudioPwa.configure do |config|
   config.start_url = "/"
   config.layout = "recording_studio_pwa"
   config.public_page_paths = ["/users/sign_in"]
+  # Optional. Web App Manifest screenshots. Empty omits the key.
+  # config.screenshots = [{ src: "/pwa/narrow.png", sizes: "320x640", type: "image/png", form_factor: "narrow" }]
   # Optional. Return the root recording for this request, or nil.
   # config.current_root = ->(controller) { controller.current_root_recording }
 end
 ```
 
-Configuration is host PWA chrome plus `plugin_directory` (default `false`) and `current_root`. The chrome keys are `name`, `short_name`, `description`, theme colors, `start_url`, `scope`, `display`, `icon_path`, `public_page_paths`, and `layout`. There is no `api_key`, `timeout`, or `enable_feature_x`. `start_url` stays a same-origin path. The manifest adds `?source=pwa` itself.
+Configuration is host PWA chrome plus `plugin_directory` (default `false`), `screenshots` (default `[]`), and `current_root`. The chrome keys are `name`, `short_name`, `description`, theme colors, `start_url`, `scope`, `display`, `icon_path`, `public_page_paths`, `layout`, and `screenshots`. There is no `api_key`, `timeout`, or `enable_feature_x`. `start_url` stays a same-origin path. The manifest adds `?source=pwa` itself. Manifest `screenshots` are omitted when the list is empty.
 
 ## Installed app usage
 
