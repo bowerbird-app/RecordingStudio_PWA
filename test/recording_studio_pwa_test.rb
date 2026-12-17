@@ -137,6 +137,11 @@ class RecordingStudioPwaTest < Minitest::Test
     refute_includes install_view, "Add to home screen"
     refute_includes install_view, "allow_multiple: true"
     refute_includes install_view, "dummy_page_nav"
+    assert_includes install_view, "flat_pack_page_nav(round: true, style: :default) do |nav|"
+    assert_includes install_view, "nav.with_back("
+    refute_includes install_view, "with_close"
+    refute_includes install_view, "anchor_href"
+    refute_includes install_view, "back_href:"
     assert_includes icon_svg, 'fill="#333333"'
     refute_includes icon_svg, 'fill="red"'
     assert_nil RecordingStudioPwa::Configuration::DEFAULTS.fetch(:name)

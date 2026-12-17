@@ -40,6 +40,7 @@ class PwaFoundationTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "Open it in its own window"
     assert_select "body[data-recording-studio-default-layout='true']", count: 1
     assert_select "nav[aria-label='Page navigation']", count: 1
+    assert_install_page_back_without_close
     assert_select "link[rel='manifest']", count: 1
     assert_select "meta[name='apple-mobile-web-app-title'][content='Recording Studio PWA']", count: 1
     assert_select "meta[name='application-name'][content='Recording Studio PWA']", count: 1
@@ -92,6 +93,14 @@ class PwaFoundationTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", text: "Install App"
+  end
+
+  test "install page with return_to keeps back and omits close" do
+    get "/pwa/install?return_to=%2F"
+
+    assert_response :success
+    assert_select "h1", text: "Install App"
+    assert_install_page_back_without_close
   end
 
   test "gem default web app name is literal english App when host name is blank" do
@@ -251,6 +260,16 @@ class PwaFoundationTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  def assert_install_page_back_without_close
+    assert_select "nav[aria-label='Page navigation'] a", count: 1
+    assert_select "nav[aria-label='Page navigation'] a[href='#{RecordingStudioPwa.start_url}'][aria-label='Home']",
+                  count: 1
+    assert_select "nav[aria-label='Page navigation'] a[aria-label='Close']", count: 0
+    nav_html = css_select("nav[aria-label='Page navigation']").to_html
+    refute_includes nav_html, "x-mark"
+    refute_includes nav_html, "×"
+  end
 
   def i18n_backend_translations_snapshot
     backend = I18n.backend
