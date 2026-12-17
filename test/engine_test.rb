@@ -151,6 +151,32 @@ class EngineTest < Minitest::Test
     assert_equal "permission denied", error.message
   end
 
+  def test_prepare_runs_after_i18n_initialize
+    initializer = find_initializer("recording_studio_pwa.prepare")
+
+    assert initializer
+    after = initializer.after
+    after_names = Array(after).map { |item| item.respond_to?(:name) ? item.name.to_s : item.to_s }
+    assert_includes after_names, "initialize_i18n"
+  end
+
+  def test_prepare_initializer_registers_host_install_prepare
+    to_prepare_blocks = []
+    config_stub = Object.new
+    config_stub.define_singleton_method(:to_prepare) do |&block|
+      to_prepare_blocks << block
+    end
+
+    RecordingStudioPwa::Engine.stub(:config, config_stub) do
+      find_initializer("recording_studio_pwa.prepare").block.call
+    end
+
+    assert_equal 1, to_prepare_blocks.size
+    RecordingStudioPwa::HostInstall.stub(:prepare, -> { :prepared }) do
+      assert_equal :prepared, to_prepare_blocks.first.call
+    end
+  end
+
   def test_apply_extension_initializers_register_active_support_on_load_callbacks
     to_prepare_blocks = []
     config_stub = Object.new

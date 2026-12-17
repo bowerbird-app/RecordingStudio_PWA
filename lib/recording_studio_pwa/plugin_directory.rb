@@ -1,10 +1,13 @@
 # frozen_string_literal: true
 
+require "yaml"
+
 module RecordingStudioPwa
   module PluginDirectory
     KEY = :pwa
     OWNER = "recording_studio_pwa"
     POSITION = 80
+    INSTALL_LOCALE = Engine.root.join("config/locales/en.yml")
 
     module_function
 
@@ -34,12 +37,21 @@ module RecordingStudioPwa
         icon: "arrow-down-tray",
         provider: Provider,
         position: POSITION,
-        owner: OWNER
+        owner: OWNER,
+        viewer_action: true
       }
     end
 
     def text(key)
-      I18n.t("recording_studio.pwa.install.#{key}")
+      I18n.t("recording_studio.pwa.install.#{key}", default: english_install.fetch(key.to_s))
+    end
+
+    def english_install
+      @english_install ||= YAML.safe_load_file(INSTALL_LOCALE, aliases: true)
+                               .fetch("en")
+                               .fetch("recording_studio")
+                               .fetch("pwa")
+                               .fetch("install")
     end
 
     def plugin_directory_enabled?

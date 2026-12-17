@@ -18,14 +18,15 @@ module RecordingStudioPwa
       icon_path: "/icon.png",
       public_page_paths: [],
       layout: "recording_studio_pwa",
-      plugin_directory: false
+      plugin_directory: false,
+      screenshots: []
     }.freeze
     FALSEY = [nil, false, "", "0", "false", "off", "no"].freeze
 
     attr_accessor :name, :short_name, :description,
                   :theme_color, :background_color, :display, :icon_path,
                   :public_page_paths, :current_root
-    attr_reader :hooks, :layout, :start_url, :scope, :plugin_directory
+    attr_reader :hooks, :layout, :start_url, :scope, :plugin_directory, :screenshots
 
     def self.same_origin_relative_path(value)
       path = value.to_s.strip
@@ -67,6 +68,10 @@ module RecordingStudioPwa
     def plugin_directory=(value)
       normalized = value.is_a?(String) ? value.strip.downcase : value
       @plugin_directory = !FALSEY.include?(normalized)
+    end
+
+    def screenshots=(value)
+      @screenshots = Array(value)
     end
 
     def merge!(hash)

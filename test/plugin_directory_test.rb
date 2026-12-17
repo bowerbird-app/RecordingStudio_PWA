@@ -46,10 +46,72 @@ class PluginDirectoryTest < Minitest::Test
     assert_equal :other, definition.category
     assert_equal "arrow-down-tray", definition.icon
     assert_equal 80, definition.position
+    assert_equal true, definition.viewer_action
     assert_equal "Install app", definition.name
+    assert_equal "Save this app on your phone or computer.", definition.description
+    refute_match(/translation missing/i, definition.name)
+    refute_match(/translation missing/i, definition.description)
     assert_nil status.state
     assert_equal "Install", status.action_label
     assert_equal "/pwa/install", status.action_url
+  end
+
+  def test_attributes_mark_the_row_as_a_viewer_action
+    assert_equal true, RecordingStudioPwa::PluginDirectory.attributes.fetch(:viewer_action)
+  end
+
+  def test_sync_registers_translated_copy_when_i18n_has_not_loaded_engine_locales
+    install_plugins
+    RecordingStudioPwa.configuration.plugin_directory = true
+
+    previous_backend = I18n.backend
+    previous_load_path = I18n.load_path.dup
+    previous_translations = i18n_backend_translations_snapshot
+    I18n.backend = I18n::Backend::Simple.new
+    I18n.load_path = []
+    I18n.backend.load_translations
+
+    missing = I18n.t("recording_studio.pwa.install.plugin_name")
+    assert_match(/translation missing/i, missing)
+
+    RecordingStudioPwa::PluginDirectory.sync
+
+    definition = RecordingStudioPlugins.registry.find(:pwa)
+    assert_equal "Install app", definition.name
+    assert_equal "Save this app on your phone or computer.", definition.description
+    refute_match(/translation missing/i, definition.name)
+    refute_match(/translation missing/i, definition.description)
+  ensure
+    I18n.load_path.replace(previous_load_path) if previous_load_path
+    I18n.backend = previous_backend if previous_backend
+    restore_i18n_backend_translations(previous_translations) if previous_translations
+  end
+
+  def test_sync_keeps_a_host_i18n_override
+    install_plugins
+    RecordingStudioPwa.configuration.plugin_directory = true
+    I18n.backend.store_translations(
+      :en,
+      recording_studio: { pwa: { install: { plugin_name: "HOST Install", plugin_description: "HOST Save it." } } }
+    )
+
+    RecordingStudioPwa::PluginDirectory.sync
+
+    definition = RecordingStudioPlugins.registry.find(:pwa)
+    assert_equal "HOST Install", definition.name
+    assert_equal "HOST Save it.", definition.description
+  ensure
+    I18n.backend.store_translations(
+      :en,
+      recording_studio: {
+        pwa: {
+          install: {
+            plugin_name: "Install app",
+            plugin_description: "Save this app on your phone or computer."
+          }
+        }
+      }
+    )
   end
 
   def test_missing_plugins_constant_is_a_no_op
@@ -114,7 +176,7 @@ class PluginDirectoryTest < Minitest::Test
   end
 
   class Definition
-    attr_reader :name, :description, :category, :icon, :provider, :position, :owner
+    attr_reader :name, :description, :category, :icon, :provider, :position, :owner, :viewer_action
 
     def initialize(**attrs)
       @name = attrs.fetch(:name)
@@ -124,6 +186,34 @@ class PluginDirectoryTest < Minitest::Test
       @provider = attrs.fetch(:provider)
       @position = attrs.fetch(:position)
       @owner = attrs.fetch(:owner)
+      @viewer_action = attrs.fetch(:viewer_action)
+    end
+  end
+
+  def i18n_backend_translations_snapshot
+    backend = I18n.backend
+    return unless backend.respond_to?(:translations)
+
+    translations = backend.translations(do_init: true)
+    return unless translations
+
+    deep_plain_copy(translations)
+  end
+
+  def restore_i18n_backend_translations(snapshot)
+    backend = I18n.backend
+    backend.instance_variable_set(:@translations, snapshot)
+    backend.instance_variable_set(:@initialized, true) if backend.instance_variable_defined?(:@initialized)
+  end
+
+  def deep_plain_copy(value)
+    case value
+    when Hash
+      value.transform_values { |nested| deep_plain_copy(nested) }
+    when Array
+      value.map { |nested| deep_plain_copy(nested) }
+    else
+      value
     end
   end
 end

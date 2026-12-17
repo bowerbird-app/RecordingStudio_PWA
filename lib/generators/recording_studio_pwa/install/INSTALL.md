@@ -18,6 +18,6 @@ The gem owns `/pwa/install`. Installing the gem does not enable it. Add this on 
 
     recording_studio_pwa_slices { slice :install }
 
-Delete a host copy of that page, route, and slice class. Do not add `/pwa/install` to `public_page_paths`. Set `config.plugin_directory = true` only when `recording_studio_plugins` is loaded. The Plugins row's Install action shows only for workspace members who can edit.
+Delete a host copy of that page, route, and slice class. Do not add `/pwa/install` to `public_page_paths`. Set `config.plugin_directory = true` only when `recording_studio_plugins` is loaded. The Plugins row is a viewer action (Install shows for `:view` members on Plugins 0.14.2). Optional manifest screenshots are `config.screenshots`.
 
 ===============================================================================
