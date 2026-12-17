@@ -68,6 +68,10 @@ class PwaLayoutTest < Minitest::Test
     assert_match(/if \(response\.ok\) \{\s*cache\.put\(request, response\.clone\(\)\);\s*return response;/m, worker)
     assert_match(/await cache\.delete\(request\);\s*return response;/m, worker)
     assert_match(/const cached = await cache\.match\(request\);\s*if \(cached\) \{\s*return cached;/m, worker)
+    assert_includes worker, "raw RecordingStudioPwa.public_icon_paths.to_json"
+    assert_includes worker, "const PUBLIC_ICON_PATHS = new Set("
+    assert_includes worker, "return PUBLIC_ICON_PATHS.has(url.pathname);"
+    refute_includes worker, 'url.pathname === "/icon.png" || url.pathname === "/icon.svg"'
   end
 
   def test_gemspec_does_not_depend_on_admin

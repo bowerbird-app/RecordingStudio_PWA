@@ -204,7 +204,7 @@ class PwaFoundationTest < ActionDispatch::IntegrationTest
     assert_response :success
     refute_includes response.body, 'addEventListener("push"'
     refute_includes response.body, "showNotification"
-    assert_includes response.body, "recording-studio-pwa-0.13.2"
+    assert_includes response.body, "recording-studio-pwa-0.13.3"
     assert_includes response.body, "flat_pack"
     assert_includes response.body, "Do not cache authenticated HTML as a static app"
     assert_includes response.body, "/users/sign_in"
@@ -213,13 +213,31 @@ class PwaFoundationTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "event.respondWith(cacheFirst(request))"
     assert_includes response.body, "event.respondWith(networkFirstIcon(request))"
     refute_includes response.body, "isFlatpackAsset(url) || isPublicIcon(url)"
+    assert_includes response.body, "const PUBLIC_ICON_PATHS = new Set("
+    assert_includes response.body, '"/icon.png"'
+    assert_includes response.body, '"/icon.svg"'
+    refute_includes response.body, 'url.pathname === "/icon.png"'
+  end
+
+  test "service worker includes a configured maskable icon path" do
+    original = RecordingStudioPwa.configuration.maskable_icon_path
+    RecordingStudioPwa.configuration.maskable_icon_path = "/icon-maskable.png"
+
+    get pwa_service_worker_path(format: :js)
+
+    assert_response :success
+    assert_includes response.body, '"/icon-maskable.png"'
+    assert_includes response.body, "PUBLIC_ICON_PATHS.has(url.pathname)"
+    assert_includes response.body, "event.respondWith(networkFirstIcon(request))"
+  ensure
+    RecordingStudioPwa.configuration.maskable_icon_path = original
   end
 
   test "service worker template body is unchanged" do
     template = RecordingStudioPwa::Engine.root.join("app/views/pwa/service-worker.js.erb")
     digest = Digest::SHA256.file(template).hexdigest
 
-    assert_equal "65e355a9ed2475fd9fcf06c31c40658dfc244a3bd721efb3b6417abbd5e0c0dc", digest
+    assert_equal "90e02d2b7f9342c162f5892ec9f5e414ba93cb0720c7da0c1262e60f3dda1ac8", digest
     assert_empty RecordingStudioPwa::InstallSlice.service_worker_routes
     refute_includes RecordingStudioPwa::Configuration::DEFAULTS.fetch(:public_page_paths), RecordingStudioPwa::INSTALL_PATH
     refute_includes RecordingStudioPwa::Configuration::DEFAULTS.fetch(:public_page_paths), RecordingStudioPwa::LAUNCH_PATH

@@ -1,5 +1,6 @@
 const CACHE_NAME = "recording-studio-pwa-<%= RecordingStudioPwa::VERSION %>";
 const PUBLIC_PAGE_PATHS = new Set(<%= raw RecordingStudioPwa.service_worker_extra_routes.to_json %>);
+const PUBLIC_ICON_PATHS = new Set(<%= raw RecordingStudioPwa.public_icon_paths.to_json %>);
 const OFFLINE_FALLBACK = <%= raw RecordingStudioPwa.offline_fallback_path.to_json %>;
 
 self.addEventListener("install", (event) => {
@@ -21,7 +22,7 @@ function isFlatpackAsset(url) {
 }
 
 function isPublicIcon(url) {
-  return url.pathname === "/icon.png" || url.pathname === "/icon.svg";
+  return PUBLIC_ICON_PATHS.has(url.pathname);
 }
 
 function isPublicPage(url) {

@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.3] - 2026-12-17
+
+### Added
+- Optional `config.maskable_icon_path` (default `nil`). When set, the maskable manifest icon uses that path (with its own `?v=` digest). When unset, both icon entries still use `icon_path`, same as 0.13.2
+- `RecordingStudioPwa.public_icon_paths` lists unique pathnames from `icon_path`, `maskable_icon_path`, `/icon.png`, and `/icon.svg`. The service worker fetches those network-first
+
+### Upgrade notes
+- Bump to `0.13.3`. No migration
+- Hosts that want a transparent regular icon and a separate Android adaptive icon set `config.maskable_icon_path` (for example `/icon-maskable.png`)
+- Unconfigured hosts keep one icon file for both purposes
+
 ## [0.13.2] - 2026-12-17
 
 ### Fixed
@@ -419,7 +430,8 @@ First release of `recording_studio_pwa` after renaming the copied Recording Stud
 - If the dummy-style host still uses Accessible, pin `recording_studio_accessible` to `v0.7.0`
 - Keep `data-theme="rounded"` on the `<html>` element. If you use Recording Studio's default layout, render the `recording_studio/default_layout_head` hook so the theme is copied onto `<html>`
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.13.2...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.13.3...HEAD
+[0.13.3]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.13.2...v0.13.3
 [0.13.2]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.13.1...v0.13.2
 [0.13.0]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.12.1...v0.13.0
 [0.12.1]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.12.0...v0.12.1

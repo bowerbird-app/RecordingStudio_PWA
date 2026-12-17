@@ -16,6 +16,7 @@ module RecordingStudioPwa
       scope: "/",
       display: "standalone",
       icon_path: "/icon.png",
+      maskable_icon_path: nil,
       public_page_paths: [],
       layout: "recording_studio_pwa",
       plugin_directory: false,
@@ -25,7 +26,7 @@ module RecordingStudioPwa
 
     attr_accessor :name, :short_name, :description,
                   :theme_color, :background_color, :display, :icon_path,
-                  :public_page_paths, :current_root
+                  :maskable_icon_path, :public_page_paths, :current_root
     attr_reader :hooks, :layout, :start_url, :scope, :plugin_directory, :screenshots
 
     def self.same_origin_relative_path(value)
