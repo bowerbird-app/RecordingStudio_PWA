@@ -1,11 +1,11 @@
 <% content_for :title, t("recording_studio.pwa.install.title") %>
 <% content_for :subtitle, RecordingStudioPwa::InstallCopy.subtitle(controller) %>
-<% flat_pack_page_nav(
-     round: true,
-     style: :default,
-     back_href: RecordingStudioPwa.start_url,
-     back_tooltip: t("recording_studio.pwa.install.back")
-   ) %>
+<% flat_pack_page_nav(round: true, style: :default) do |nav|
+     nav.with_back(
+       href: RecordingStudioPwa.start_url,
+       tooltip: t("recording_studio.pwa.install.back")
+     )
+   end %>
 
 <div class="flex w-full flex-col gap-6" data-controller="recording-studio-pwa--install">
   <div data-recording-studio-pwa--install-target="install" hidden>
