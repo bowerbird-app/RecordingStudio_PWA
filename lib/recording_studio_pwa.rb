@@ -109,6 +109,8 @@ module RecordingStudioPwa
     def scope = WebApp.scope
     def display = WebApp.display
     def icon_path = WebApp.icon_path
+    def maskable_icon_path = WebApp.maskable_icon_path
+    def public_icon_paths = WebApp.public_icon_paths
     def public_page_paths = WebApp.public_page_paths
     def manifest_shortcuts = WebApp.shortcuts
     def manifest_share_target = WebApp.share_target

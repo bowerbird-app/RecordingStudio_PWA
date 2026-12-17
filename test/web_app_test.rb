@@ -129,6 +129,61 @@ class WebAppTest < Minitest::Test
     assert_equal screenshots, RecordingStudioPwa::WebApp.screenshots
   end
 
+  def test_icons_use_icon_path_for_both_entries_when_maskable_icon_path_is_unset
+    RecordingStudioPwa.configuration.icon_path = "/icon.png"
+    RecordingStudioPwa.configuration.maskable_icon_path = nil
+
+    icons = RecordingStudioPwa::WebApp.icons
+    src = RecordingStudioPwa::WebApp::IconSrc.call("/icon.png")
+
+    assert_equal [
+      { "src" => src, "type" => "image/png", "sizes" => "512x512" },
+      { "src" => src, "type" => "image/png", "sizes" => "512x512", "purpose" => "maskable" }
+    ], icons
+    assert_equal "/icon.png", RecordingStudioPwa.maskable_icon_path
+    assert_equal src, RecordingStudioPwa.web_app_manifest.fetch("icons").first.fetch("src")
+    assert_equal src, RecordingStudioPwa.web_app_manifest.fetch("icons").last.fetch("src")
+  end
+
+  def test_icons_use_separate_maskable_icon_path_when_configured
+    with_rails_public_files("icon.png" => "regular", "icon-maskable.png" => "maskable") do
+      RecordingStudioPwa.configuration.icon_path = "/icon.png"
+      RecordingStudioPwa.configuration.maskable_icon_path = "/icon-maskable.png"
+
+      regular_digest = Digest::SHA256.hexdigest("regular").first(12)
+      maskable_digest = Digest::SHA256.hexdigest("maskable").first(12)
+      icons = RecordingStudioPwa::WebApp.icons
+
+      assert_equal "/icon-maskable.png", RecordingStudioPwa.maskable_icon_path
+      assert_equal [
+        { "src" => "/icon.png?v=#{regular_digest}", "type" => "image/png", "sizes" => "512x512" },
+        { "src" => "/icon-maskable.png?v=#{maskable_digest}", "type" => "image/png", "sizes" => "512x512",
+          "purpose" => "maskable" }
+      ], icons
+      refute_equal icons.first.fetch("src"), icons.last.fetch("src")
+    end
+  end
+
+  def test_blank_maskable_icon_path_falls_back_to_icon_path
+    RecordingStudioPwa.configuration.icon_path = "/custom-icon.png"
+    RecordingStudioPwa.configuration.maskable_icon_path = "  "
+
+    assert_equal "/custom-icon.png", RecordingStudioPwa.maskable_icon_path
+    assert_equal RecordingStudioPwa.icon_path, RecordingStudioPwa.maskable_icon_path
+  end
+
+  def test_public_icon_paths_lists_unique_pathnames_without_query_strings
+    RecordingStudioPwa.configuration.icon_path = "/icon.png?v=keep"
+    RecordingStudioPwa.configuration.maskable_icon_path = nil
+
+    assert_equal %w[/icon.png /icon.svg], RecordingStudioPwa.public_icon_paths
+
+    RecordingStudioPwa.configuration.icon_path = "/brand.png"
+    RecordingStudioPwa.configuration.maskable_icon_path = "/icon-maskable.png?v=abc"
+
+    assert_equal %w[/brand.png /icon-maskable.png /icon.png /icon.svg], RecordingStudioPwa.public_icon_paths
+  end
+
   def test_icons_append_content_digest_when_public_file_exists
     with_rails_public_file("pwa-icon-cachebust.png", "one") do
       RecordingStudioPwa.configuration.icon_path = "/pwa-icon-cachebust.png"
@@ -177,12 +232,18 @@ class WebAppTest < Minitest::Test
   private
 
   def with_rails_public_file(filename, contents)
+    with_rails_public_files(filename => contents) { |root| yield root.join("public", filename) }
+  end
+
+  def with_rails_public_files(files)
     Dir.mktmpdir do |dir|
       root = Pathname(dir)
-      file_path = root.join("public", filename)
-      FileUtils.mkdir_p(file_path.dirname)
-      File.binwrite(file_path, contents)
-      with_rails_root(root) { yield file_path }
+      files.each do |filename, contents|
+        file_path = root.join("public", filename)
+        FileUtils.mkdir_p(file_path.dirname)
+        File.binwrite(file_path, contents)
+      end
+      with_rails_root(root) { yield root }
     end
   end
 

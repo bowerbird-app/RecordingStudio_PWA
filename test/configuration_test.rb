@@ -49,6 +49,7 @@ class ConfigurationTest < Minitest::Test
     assert_equal "recording_studio_pwa", configuration.layout
     assert_equal false, configuration.plugin_directory
     assert_equal [], configuration.screenshots
+    assert_nil configuration.maskable_icon_path
     assert_instance_of RecordingStudio::Hooks, configuration.hooks
     refute_respond_to configuration, :api_key
     refute_respond_to configuration, :enable_feature_x
