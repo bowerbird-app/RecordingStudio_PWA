@@ -164,6 +164,22 @@ class WebAppTest < Minitest::Test
     end
   end
 
+  def test_false_maskable_icon_path_omits_maskable_manifest_entry
+    RecordingStudioPwa.configuration.icon_path = "/icon.png"
+    RecordingStudioPwa.configuration.maskable_icon_path = false
+
+    src = RecordingStudioPwa::WebApp::IconSrc.call("/icon.png")
+    icons = RecordingStudioPwa::WebApp.icons
+
+    assert_nil RecordingStudioPwa.maskable_icon_path
+    assert_equal [{ "src" => src, "type" => "image/png", "sizes" => "512x512" }], icons
+    refute(icons.any? { |icon| icon["purpose"] == "maskable" })
+    assert_equal 1, RecordingStudioPwa.web_app_manifest.fetch("icons").size
+    refute RecordingStudioPwa.web_app_manifest.fetch("icons").first.key?("purpose")
+    assert_equal %w[/icon.png /icon.svg], RecordingStudioPwa.public_icon_paths
+    assert_equal %w[/icon.png /icon.svg], RecordingStudioPwa::WebApp::PublicIconPaths.call("/icon.png", nil)
+  end
+
   def test_blank_maskable_icon_path_falls_back_to_icon_path
     RecordingStudioPwa.configuration.icon_path = "/custom-icon.png"
     RecordingStudioPwa.configuration.maskable_icon_path = "  "

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "recording_studio_pwa/web_app/icon_src"
+require "recording_studio_pwa/web_app/icons"
 require "recording_studio_pwa/web_app/public_icon_paths"
 
 module RecordingStudioPwa
@@ -47,7 +48,14 @@ module RecordingStudioPwa
     end
 
     def icon_path = RecordingStudioPwa.configuration.icon_path.presence || "/icon.png"
-    def maskable_icon_path = RecordingStudioPwa.configuration.maskable_icon_path.presence || icon_path
+
+    def maskable_icon_path
+      configured = RecordingStudioPwa.configuration.maskable_icon_path
+      return if configured == false
+
+      configured.presence || icon_path
+    end
+
     def public_icon_paths = PublicIconPaths.call(icon_path, maskable_icon_path)
 
     def public_page_paths
@@ -95,14 +103,7 @@ module RecordingStudioPwa
       }
     end
 
-    def icons
-      regular_src = IconSrc.call(icon_path)
-      maskable_src = IconSrc.call(maskable_icon_path)
-      [
-        { "src" => regular_src, "type" => "image/png", "sizes" => "512x512" },
-        { "src" => maskable_src, "type" => "image/png", "sizes" => "512x512", "purpose" => "maskable" }
-      ]
-    end
+    def icons = Icons.call(icon_path, maskable_icon_path)
 
     def recording_studio_app_name
       return unless defined?(RecordingStudio) && RecordingStudio.respond_to?(:configuration)

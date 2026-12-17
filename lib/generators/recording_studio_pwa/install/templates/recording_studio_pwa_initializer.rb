@@ -14,6 +14,8 @@ RecordingStudioPwa.configure do |config|
   # config.icon_path = "/icon.png"
   # Optional. Full-bleed square for purpose: "maskable". Blank uses icon_path.
   # config.maskable_icon_path = "/icon-maskable.png"
+  # Omit the maskable manifest entry so Chrome on macOS uses icon_path.
+  # config.maskable_icon_path = false
   # Public HTML the service worker may cache. Do not list signed-in pages.
   # Do not add /pwa/install. The install page stays out of the worker cache.
   # config.public_page_paths = ["/users/sign_in"]

@@ -101,7 +101,7 @@ The default is `false`. The row key is `:pwa`, the name is **Install app**, the 
 
 The worker caches FlatPack assets cache-first, public icons network-first, and host-configured public pages network-first. `RecordingStudioPwa.public_icon_paths` is the unique list of pathnames from `icon_path`, `maskable_icon_path`, `/icon.png`, and `/icon.svg` (query strings stripped). A non-ok icon response (for example 404 after a host deletes `/icon.svg`) is not served from cache; the stale entry is deleted. Cache is used for icons only when the network fails. It does not implement web push. It does not cache signed-in HTML as a static app. It does not sync data offline.
 
-Manifest icon `src` values for a local `public/` file append `?v=` plus the first twelve characters of the file SHA-256. The regular (`any`) icon uses `icon_path`. The `purpose: "maskable"` icon uses `maskable_icon_path` when that is set, otherwise the same `icon_path`. External URLs, missing files, and paths that already have `v` are left as configured.
+Manifest icon `src` values for a local `public/` file append `?v=` plus the first twelve characters of the file SHA-256. The regular (`any`) icon uses `icon_path`. The `purpose: "maskable"` icon uses `maskable_icon_path` when that is a path, otherwise the same `icon_path`. Set `config.maskable_icon_path = false` to omit that maskable entry. External URLs, missing files, and paths that already have `v` are left as configured.
 
 Other gems append to the worker by calling `RecordingStudioPwa.register_service_worker_extension(partial_path)` (idempotent). The layout head sets `window.RecordingStudioPwa.serviceWorkerReady` when service workers are supported.
 
@@ -117,6 +117,8 @@ RecordingStudioPwa.configure do |config|
   # config.icon_path = "/icon.png"
   # Optional. Full-bleed square for Android adaptive icons. Blank uses icon_path.
   # config.maskable_icon_path = "/icon-maskable.png"
+  # Omit the maskable manifest entry (Chrome on macOS uses icon_path).
+  # config.maskable_icon_path = false
   # Optional. Web App Manifest screenshots. Empty omits the key.
   # config.screenshots = [{ src: "/pwa/narrow.png", sizes: "320x640", type: "image/png", form_factor: "narrow" }]
   # Optional. Return the root recording for this request, or nil.
@@ -124,7 +126,7 @@ RecordingStudioPwa.configure do |config|
 end
 ```
 
-Configuration is host PWA chrome plus `plugin_directory` (default `false`), `screenshots` (default `[]`), and `current_root`. The chrome keys are `name`, `short_name`, `description`, theme colors, `start_url`, `scope`, `display`, `icon_path`, `maskable_icon_path` (default `nil`, falls back to `icon_path`), `public_page_paths`, `layout`, and `screenshots`. There is no `api_key`, `timeout`, or `enable_feature_x`. `start_url` stays a same-origin path. The manifest adds `?source=pwa` itself. Manifest `screenshots` are omitted when the list is empty.
+Configuration is host PWA chrome plus `plugin_directory` (default `false`), `screenshots` (default `[]`), and `current_root`. The chrome keys are `name`, `short_name`, `description`, theme colors, `start_url`, `scope`, `display`, `icon_path`, `maskable_icon_path` (default `nil`, falls back to `icon_path`; `false` omits the maskable manifest entry), `public_page_paths`, `layout`, and `screenshots`. There is no `api_key`, `timeout`, or `enable_feature_x`. `start_url` stays a same-origin path. The manifest adds `?source=pwa` itself. Manifest `screenshots` are omitted when the list is empty.
 
 ## Installed app usage
 
