@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "recording_studio_pwa/web_app/icon_src"
+
 module RecordingStudioPwa
   module WebApp
     module_function
@@ -93,11 +95,14 @@ module RecordingStudioPwa
     end
 
     def icons
+      src = manifest_icon_src
       [
-        { "src" => icon_path, "type" => "image/png", "sizes" => "512x512" },
-        { "src" => icon_path, "type" => "image/png", "sizes" => "512x512", "purpose" => "maskable" }
+        { "src" => src, "type" => "image/png", "sizes" => "512x512" },
+        { "src" => src, "type" => "image/png", "sizes" => "512x512", "purpose" => "maskable" }
       ]
     end
+
+    def manifest_icon_src = IconSrc.call(icon_path)
 
     def recording_studio_app_name
       return unless defined?(RecordingStudio) && RecordingStudio.respond_to?(:configuration)

@@ -55,6 +55,21 @@ class PwaLayoutTest < Minitest::Test
     refute_includes RecordingStudioPwa::Configuration::DEFAULTS.fetch(:public_page_paths), RecordingStudioPwa::LAUNCH_PATH
   end
 
+  def test_service_worker_uses_network_first_for_public_icons
+    worker = File.read(File.expand_path("../app/views/pwa/service-worker.js.erb", __dir__))
+
+    assert_includes worker, "async function networkFirstIcon(request)"
+    assert_includes worker, "await cache.delete(request)"
+    assert_includes worker, "event.respondWith(networkFirstIcon(request))"
+    assert_includes worker, "if (isFlatpackAsset(url)) {\n    event.respondWith(cacheFirst(request));"
+    refute_includes worker, "isFlatpackAsset(url) || isPublicIcon(url)"
+    assert worker.index("isFlatpackAsset(url)") < worker.index("isPublicIcon(url)")
+    assert worker.index("function cacheFirst") < worker.index("function networkFirstIcon")
+    assert_match(/if \(response\.ok\) \{\s*cache\.put\(request, response\.clone\(\)\);\s*return response;/m, worker)
+    assert_match(/await cache\.delete\(request\);\s*return response;/m, worker)
+    assert_match(/const cached = await cache\.match\(request\);\s*if \(cached\) \{\s*return cached;/m, worker)
+  end
+
   def test_gemspec_does_not_depend_on_admin
     gemspec = File.read(File.expand_path("../recording_studio_pwa.gemspec", __dir__))
 

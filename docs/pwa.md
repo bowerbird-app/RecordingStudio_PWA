@@ -99,7 +99,9 @@ The default is `false`. The row key is `:pwa`, the name is **Install app**, the 
 
 ## Service worker
 
-The worker caches FlatPack assets and host-configured public pages only. It does not implement web push. It does not cache signed-in HTML as a static app. It does not sync data offline.
+The worker caches FlatPack assets cache-first, public icons (`/icon.png`, `/icon.svg`) network-first, and host-configured public pages network-first. A non-ok icon response (for example 404 after a host deletes `/icon.svg`) is not served from cache; the stale entry is deleted. Cache is used for icons only when the network fails. It does not implement web push. It does not cache signed-in HTML as a static app. It does not sync data offline.
+
+Manifest icon `src` values for a local `public/` file append `?v=` plus the first twelve characters of the file SHA-256. External URLs, missing files, and paths that already have `v` are left as configured.
 
 Other gems append to the worker by calling `RecordingStudioPwa.register_service_worker_extension(partial_path)` (idempotent). The layout head sets `window.RecordingStudioPwa.serviceWorkerReady` when service workers are supported.
 

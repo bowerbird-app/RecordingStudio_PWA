@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.2] - 2026-12-17
+
+### Fixed
+- Public icons (`/icon.png`, `/icon.svg`) use network-first in the service worker. A successful fetch updates the cache. A non-ok response (for example 404 after deleting `/icon.svg`) drops the stale cache entry. Cache is used only when the network fails (offline)
+- Manifest icon `src` values for local `public/` files get a `?v=` content digest so desktop and Android Chrome pick up a replaced `public/icon.png` without waiting on a stale cache
+
+### Upgrade notes
+- Bump to `0.13.2`. No migration
+- The service-worker cache name includes the gem version, so `0.13.2` also drops caches named `recording-studio-pwa-0.13.0`
+- Hosts that already pass `?v=` on `config.icon_path`, or use an absolute icon URL, are unchanged
+
 ## [0.13.0] - 2026-12-17
 
 ### Fixed
@@ -408,7 +419,8 @@ First release of `recording_studio_pwa` after renaming the copied Recording Stud
 - If the dummy-style host still uses Accessible, pin `recording_studio_accessible` to `v0.7.0`
 - Keep `data-theme="rounded"` on the `<html>` element. If you use Recording Studio's default layout, render the `recording_studio/default_layout_head` hook so the theme is copied onto `<html>`
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.13.2...HEAD
+[0.13.2]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.13.1...v0.13.2
 [0.13.0]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.12.1...v0.13.0
 [0.12.1]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.11.0...v0.12.0

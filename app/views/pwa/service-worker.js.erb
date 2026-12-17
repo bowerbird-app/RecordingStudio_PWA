@@ -55,6 +55,27 @@ async function cacheFirst(request) {
   return response;
 }
 
+async function networkFirstIcon(request) {
+  const cache = await caches.open(CACHE_NAME);
+  try {
+    const response = await fetch(request);
+    if (response.ok) {
+      cache.put(request, response.clone());
+      return response;
+    }
+
+    await cache.delete(request);
+    return response;
+  } catch (error) {
+    const cached = await cache.match(request);
+    if (cached) {
+      return cached;
+    }
+
+    throw error;
+  }
+}
+
 async function networkFirstPublicPage(request) {
   const cache = await caches.open(CACHE_NAME);
   try {
@@ -95,8 +116,13 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (isFlatpackAsset(url) || isPublicIcon(url)) {
+  if (isFlatpackAsset(url)) {
     event.respondWith(cacheFirst(request));
+    return;
+  }
+
+  if (isPublicIcon(url)) {
+    event.respondWith(networkFirstIcon(request));
     return;
   }
 
