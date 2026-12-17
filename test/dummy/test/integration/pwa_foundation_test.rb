@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "digest"
 require "devise/test/integration_helpers"
 
 class PwaFoundationTest < ActionDispatch::IntegrationTest
@@ -179,7 +180,9 @@ class PwaFoundationTest < ActionDispatch::IntegrationTest
     assert_equal "#333333", manifest.fetch("theme_color")
     assert_equal "Recording Studio PWA", manifest.fetch("name")
     assert_equal "Recording Studio PWA", manifest.fetch("short_name")
-    assert(manifest.fetch("icons").all? { |icon| icon.fetch("src") == "/icon.png" })
+    icon_file = Rails.root.join("public/icon.png")
+    expected_icon = "/icon.png?v=#{Digest::SHA256.file(icon_file).hexdigest.first(12)}"
+    assert(manifest.fetch("icons").all? { |icon| icon.fetch("src") == expected_icon })
     assert(manifest.fetch("shortcuts").any? { |shortcut| shortcut.fetch("url") == "/pwa/install" })
     refute_equal "Addon Template", manifest.fetch("name")
   end
@@ -201,18 +204,22 @@ class PwaFoundationTest < ActionDispatch::IntegrationTest
     assert_response :success
     refute_includes response.body, 'addEventListener("push"'
     refute_includes response.body, "showNotification"
+    assert_includes response.body, "recording-studio-pwa-0.13.2"
     assert_includes response.body, "flat_pack"
     assert_includes response.body, "Do not cache authenticated HTML as a static app"
     assert_includes response.body, "/users/sign_in"
     refute_includes response.body, '"/pwa/install"'
     refute_includes response.body, "recording-studio-pwa-test-extension"
+    assert_includes response.body, "event.respondWith(cacheFirst(request))"
+    assert_includes response.body, "event.respondWith(networkFirstIcon(request))"
+    refute_includes response.body, "isFlatpackAsset(url) || isPublicIcon(url)"
   end
 
   test "service worker template body is unchanged" do
     template = RecordingStudioPwa::Engine.root.join("app/views/pwa/service-worker.js.erb")
     digest = Digest::SHA256.file(template).hexdigest
 
-    assert_equal "b1578966c5154fabafb74d9b1db86b58668a0729ebbfbd879aa1438e608b55b7", digest
+    assert_equal "65e355a9ed2475fd9fcf06c31c40658dfc244a3bd721efb3b6417abbd5e0c0dc", digest
     assert_empty RecordingStudioPwa::InstallSlice.service_worker_routes
     refute_includes RecordingStudioPwa::Configuration::DEFAULTS.fetch(:public_page_paths), RecordingStudioPwa::INSTALL_PATH
     refute_includes RecordingStudioPwa::Configuration::DEFAULTS.fetch(:public_page_paths), RecordingStudioPwa::LAUNCH_PATH

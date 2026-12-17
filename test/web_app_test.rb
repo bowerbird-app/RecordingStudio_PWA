@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "digest"
+require "fileutils"
+require "pathname"
+require "tmpdir"
 
 class WebAppTest < Minitest::Test
   def setup
@@ -125,6 +129,43 @@ class WebAppTest < Minitest::Test
     assert_equal screenshots, RecordingStudioPwa::WebApp.screenshots
   end
 
+  def test_icons_append_content_digest_when_public_file_exists
+    with_rails_public_file("pwa-icon-cachebust.png", "one") do
+      RecordingStudioPwa.configuration.icon_path = "/pwa-icon-cachebust.png"
+
+      digest = Digest::SHA256.hexdigest("one").first(12)
+      srcs = RecordingStudioPwa::WebApp.icons.map { |icon| icon.fetch("src") }
+
+      assert_equal ["/pwa-icon-cachebust.png?v=#{digest}", "/pwa-icon-cachebust.png?v=#{digest}"], srcs
+      assert_match(/\Av=[0-9a-f]{12}\z/, srcs.first.split("?", 2).last)
+    end
+  end
+
+  def test_icons_digest_changes_when_public_file_bytes_change
+    with_rails_public_file("pwa-icon-cachebust.png", "one") do |file_path|
+      RecordingStudioPwa.configuration.icon_path = "/pwa-icon-cachebust.png"
+      first = RecordingStudioPwa::WebApp.icons.first.fetch("src")
+
+      File.binwrite(file_path, "two")
+      second = RecordingStudioPwa::WebApp.icons.first.fetch("src")
+
+      refute_equal first, second
+      assert_equal "/pwa-icon-cachebust.png?v=#{Digest::SHA256.hexdigest('one').first(12)}", first
+      assert_equal "/pwa-icon-cachebust.png?v=#{Digest::SHA256.hexdigest('two').first(12)}", second
+    end
+  end
+
+  def test_icons_leave_missing_external_and_versioned_paths_unchanged
+    RecordingStudioPwa.configuration.icon_path = "/no-such-icon.png"
+    assert_equal "/no-such-icon.png", RecordingStudioPwa::WebApp.icons.first.fetch("src")
+
+    RecordingStudioPwa.configuration.icon_path = "https://cdn.example/icon.png"
+    assert_equal "https://cdn.example/icon.png", RecordingStudioPwa::WebApp.icons.first.fetch("src")
+
+    RecordingStudioPwa.configuration.icon_path = "/icon.png?v=keep"
+    assert_equal "/icon.png?v=keep", RecordingStudioPwa::WebApp.icons.first.fetch("src")
+  end
+
   def test_head_partial_binds_web_app_name_helper
     head = File.read(File.expand_path("../app/views/recording_studio/_default_layout_head.html.erb", __dir__))
 
@@ -134,6 +175,29 @@ class WebAppTest < Minitest::Test
   end
 
   private
+
+  def with_rails_public_file(filename, contents)
+    Dir.mktmpdir do |dir|
+      root = Pathname(dir)
+      file_path = root.join("public", filename)
+      FileUtils.mkdir_p(file_path.dirname)
+      File.binwrite(file_path, contents)
+      with_rails_root(root) { yield file_path }
+    end
+  end
+
+  def with_rails_root(root)
+    klass = Rails.singleton_class
+    original = klass.instance_method(:root)
+    verbose = $VERBOSE
+    $VERBOSE = nil
+    klass.define_method(:root) { root }
+    yield
+  ensure
+    $VERBOSE = nil
+    klass.define_method(:root, original) if original
+    $VERBOSE = verbose
+  end
 
   def i18n_backend_translations_snapshot
     backend = I18n.backend
