@@ -204,7 +204,7 @@ class PwaFoundationTest < ActionDispatch::IntegrationTest
     assert_response :success
     refute_includes response.body, 'addEventListener("push"'
     refute_includes response.body, "showNotification"
-    assert_includes response.body, "recording-studio-pwa-0.13.3"
+    assert_includes response.body, "recording-studio-pwa-0.13.4"
     assert_includes response.body, "flat_pack"
     assert_includes response.body, "Do not cache authenticated HTML as a static app"
     assert_includes response.body, "/users/sign_in"
@@ -217,6 +217,30 @@ class PwaFoundationTest < ActionDispatch::IntegrationTest
     assert_includes response.body, '"/icon.png"'
     assert_includes response.body, '"/icon.svg"'
     refute_includes response.body, 'url.pathname === "/icon.png"'
+  end
+
+  test "manifest omits maskable icon when maskable_icon_path is false" do
+    original = RecordingStudioPwa.configuration.maskable_icon_path
+    RecordingStudioPwa.configuration.maskable_icon_path = false
+
+    get pwa_manifest_path(format: :json)
+
+    assert_response :success
+    icons = JSON.parse(response.body).fetch("icons")
+    assert_equal 1, icons.size
+    refute icons.first.key?("purpose")
+    assert_nil RecordingStudioPwa.maskable_icon_path
+    assert_equal %w[/icon.png /icon.svg], RecordingStudioPwa.public_icon_paths
+
+    get pwa_service_worker_path(format: :js)
+
+    assert_response :success
+    assert_includes response.body, "recording-studio-pwa-0.13.4"
+    assert_includes response.body, '"/icon.png"'
+    assert_includes response.body, '"/icon.svg"'
+    refute_includes response.body, '"/icon-maskable.png"'
+  ensure
+    RecordingStudioPwa.configuration.maskable_icon_path = original
   end
 
   test "service worker includes a configured maskable icon path" do

@@ -116,7 +116,7 @@ Installing the gem does not enable slices. PWA chrome does not need extra tables
 
 English defaults live under `recording_studio.pwa` in this gem's `config/locales/en.yml`. Rails engines load that path automatically; hosts override the same nested keys in their own `config/locales`. The last-resort installable name is `recording_studio.pwa.web_app.default_name` (`"App"`). Install-page copy is `recording_studio.pwa.install`. See [docs/pwa.md](docs/pwa.md).
 
-To list this gem in the Recording Studio Plugins directory, set `config.plugin_directory = true` after `recording_studio_plugins` is loaded. The default is off. The Install row is a viewer action, so Plugins 0.14.2 shows it to workspace members with `:view`. Optional Web App Manifest screenshots go on `config.screenshots`; an empty list omits the manifest key. Optional `config.maskable_icon_path` is a full-bleed square for Android adaptive icons; when it is blank, the maskable entry uses `icon_path`.
+To list this gem in the Recording Studio Plugins directory, set `config.plugin_directory = true` after `recording_studio_plugins` is loaded. The default is off. The Install row is a viewer action, so Plugins 0.14.2 shows it to workspace members with `:view`. Optional Web App Manifest screenshots go on `config.screenshots`; an empty list omits the manifest key. Optional `config.maskable_icon_path` is a full-bleed square for Android adaptive icons; when it is blank, the maskable entry uses `icon_path`. Set `config.maskable_icon_path = false` to omit the maskable manifest entry so Chrome on macOS uses the regular transparent `icon_path`.
 
 ### Service worker extensions
 

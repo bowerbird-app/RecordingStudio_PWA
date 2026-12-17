@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.4] - 2026-12-17
+
+### Added
+- `config.maskable_icon_path = false` omits the `"purpose": "maskable"` icon from `/manifest.json`. Chrome on macOS then uses the regular transparent `icon_path` instead of masking a maskable icon
+
+### Upgrade notes
+- Bump to `0.13.4`. No migration
+- Default is still `nil`: the maskable entry falls back to `icon_path`
+- Hosts that want only the regular icon set `config.maskable_icon_path = false`
+
 ## [0.13.3] - 2026-12-17
 
 ### Added
@@ -430,7 +440,8 @@ First release of `recording_studio_pwa` after renaming the copied Recording Stud
 - If the dummy-style host still uses Accessible, pin `recording_studio_accessible` to `v0.7.0`
 - Keep `data-theme="rounded"` on the `<html>` element. If you use Recording Studio's default layout, render the `recording_studio/default_layout_head` hook so the theme is copied onto `<html>`
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.13.3...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.13.4...HEAD
+[0.13.4]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.13.3...v0.13.4
 [0.13.3]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.13.2...v0.13.3
 [0.13.2]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.13.1...v0.13.2
 [0.13.0]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.12.1...v0.13.0
