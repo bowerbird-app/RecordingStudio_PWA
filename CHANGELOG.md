@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.5] - 2026-12-18
+
+### Fixed
+- `/pwa/install` keeps the Chrome/Edge Install button after Turbo visits and lazy importmap loads. `beforeinstallprompt` is captured once on the window (head script and the `install_prompt` module), stored on `window.RecordingStudioPwa.deferredPrompt`, and read when the Stimulus controller connects
+- `appinstalled` and a successful `prompt()` clear the stored event so the button does not stay offered after install
+- Browsers that expose `navigator.install()` (Chrome 158+ desktop) still get a one-click Install button when no deferred `beforeinstallprompt` event is waiting. Safari, iOS, and Firefox still use the device accordion
+
+### Upgrade notes
+- Bump to `0.13.5`. No migration
+- Hosts that override `recording_studio/_default_layout_head` should keep rendering `recording_studio_pwa/capture_install_prompt`, or rely on `UsesPwaLayout` (the wrap layout also renders it) plus the JS module. The listener is guarded by `window.RecordingStudioPwa.installPromptListening`, so including it twice is safe
+
 ## [0.13.4] - 2026-12-17
 
 ### Added
@@ -440,7 +451,8 @@ First release of `recording_studio_pwa` after renaming the copied Recording Stud
 - If the dummy-style host still uses Accessible, pin `recording_studio_accessible` to `v0.7.0`
 - Keep `data-theme="rounded"` on the `<html>` element. If you use Recording Studio's default layout, render the `recording_studio/default_layout_head` hook so the theme is copied onto `<html>`
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.13.4...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.13.5...HEAD
+[0.13.5]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.13.4...v0.13.5
 [0.13.4]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.13.3...v0.13.4
 [0.13.3]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.13.2...v0.13.3
 [0.13.2]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.13.1...v0.13.2

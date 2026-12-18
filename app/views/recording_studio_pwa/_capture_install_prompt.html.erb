@@ -1,0 +1,15 @@
+<%= javascript_tag nonce: true do %>
+  window.RecordingStudioPwa = window.RecordingStudioPwa || {};
+  if (!window.RecordingStudioPwa.installPromptListening) {
+    window.RecordingStudioPwa.installPromptListening = true;
+    window.addEventListener("beforeinstallprompt", function (event) {
+      event.preventDefault();
+      window.RecordingStudioPwa.deferredPrompt = event;
+      window.dispatchEvent(new Event("recording-studio-pwa:install-available"));
+    });
+    window.addEventListener("appinstalled", function () {
+      window.RecordingStudioPwa.deferredPrompt = null;
+      window.dispatchEvent(new Event("recording-studio-pwa:install-cleared"));
+    });
+  }
+<% end %>

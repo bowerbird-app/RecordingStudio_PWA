@@ -28,6 +28,7 @@ class PwaFoundationTest < ActionDispatch::IntegrationTest
     assert_select "meta[name='apple-mobile-web-app-title'][content='Recording Studio PWA']", count: 1
     assert_includes response.body, "Recording Studio PWA"
     assert_includes response.body, 'document.documentElement.setAttribute("data-theme", "rounded")'
+    assert_install_prompt_capture
     refute_includes response.body, "Addon Template"
   end
 
@@ -81,6 +82,8 @@ class PwaFoundationTest < ActionDispatch::IntegrationTest
     assert_select "h1", count: 1
     assert_select "[data-controller='recording-studio-pwa--install']", count: 1
     assert_includes response.body, "recording_studio_pwa/install_controller"
+    assert_includes response.body, "recording_studio_pwa/install_prompt"
+    assert_install_prompt_capture
     assert_select "[data-recording-studio-pwa--install-target='install'][hidden]", count: 1
     assert_select "[data-recording-studio-pwa--install-target='installed'][hidden]", count: 1
     assert_select "[data-recording-studio-pwa--install-target='install'] button", text: "Install", count: 1
@@ -204,7 +207,7 @@ class PwaFoundationTest < ActionDispatch::IntegrationTest
     assert_response :success
     refute_includes response.body, 'addEventListener("push"'
     refute_includes response.body, "showNotification"
-    assert_includes response.body, "recording-studio-pwa-0.13.4"
+    assert_includes response.body, "recording-studio-pwa-0.13.5"
     assert_includes response.body, "flat_pack"
     assert_includes response.body, "Do not cache authenticated HTML as a static app"
     assert_includes response.body, "/users/sign_in"
@@ -235,7 +238,7 @@ class PwaFoundationTest < ActionDispatch::IntegrationTest
     get pwa_service_worker_path(format: :js)
 
     assert_response :success
-    assert_includes response.body, "recording-studio-pwa-0.13.4"
+    assert_includes response.body, "recording-studio-pwa-0.13.5"
     assert_includes response.body, '"/icon.png"'
     assert_includes response.body, '"/icon.svg"'
     refute_includes response.body, '"/icon-maskable.png"'
@@ -306,9 +309,17 @@ class PwaFoundationTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "window.RecordingStudioPwa.serviceWorkerReady"
     assert_includes response.body, "navigator.serviceWorker.ready"
     assert_includes response.body, 'if ("serviceWorker" in navigator)'
+    assert_install_prompt_capture
   end
 
   private
+
+  def assert_install_prompt_capture
+    assert_includes response.body, "beforeinstallprompt"
+    assert_includes response.body, "installPromptListening"
+    assert_includes response.body, "deferredPrompt"
+    assert_includes response.body, "recording-studio-pwa:install-available"
+  end
 
   def assert_install_page_back_without_close
     assert_select "nav[aria-label='Page navigation'] a", count: 1
