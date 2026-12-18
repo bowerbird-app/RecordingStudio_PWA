@@ -156,6 +156,7 @@ class InstallGeneratorTest < Minitest::Test
     assert_includes install_guide, "rails/pwa#manifest"
     assert_includes install_guide, "recording_studio_pwa_slices"
     assert_includes install_guide, "recording_studio_recordable"
+    assert_includes install_guide, "capture_install_prompt"
     refute_includes install_guide, "RecordingStudio v3"
   end
 

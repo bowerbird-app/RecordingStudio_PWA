@@ -14,6 +14,7 @@ class PwaLayoutTest < Minitest::Test
     refute File.exist?(copied_layout)
     assert_includes wrap_layout, 'render template: "layouts/recording_studio/default_layout"'
     refute_includes wrap_layout, "FlatPack::PageNav"
+    assert_includes wrap_layout, 'render "recording_studio_pwa/capture_install_prompt"'
     refute_includes wrap_layout, "og:title"
     refute_includes wrap_layout, "flat_pack/variables"
     refute_includes gem_views, "FlatPack::PageNav::Component"
@@ -39,6 +40,7 @@ class PwaLayoutTest < Minitest::Test
     assert_includes head, "RecordingStudioPwa.web_app_name"
     assert_includes head, "serviceWorker"
     assert_includes head, "serviceWorkerReady"
+    assert_includes head, 'render "recording_studio_pwa/capture_install_prompt"'
     refute File.exist?(File.expand_path("dummy/app/views/layouts/_default_layout_head.html.erb", __dir__))
     refute File.exist?(File.expand_path("dummy/app/views/recording_studio/_default_layout_head.html.erb", __dir__))
   end

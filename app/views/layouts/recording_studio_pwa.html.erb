@@ -1,5 +1,6 @@
 <%# Wrap Recording Studio's shared layout. Head chrome lives in the default-layout head partial. %>
 <% content_for :head do %>
   <%# Manifest, theme-color, and service worker live in recording_studio/_default_layout_head. %>
+  <%= render "recording_studio_pwa/capture_install_prompt" %>
 <% end %>
 <%= render template: "layouts/recording_studio/default_layout" %>

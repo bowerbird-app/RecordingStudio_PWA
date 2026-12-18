@@ -41,6 +41,7 @@ class ServiceWorkerExtensionTest < Minitest::Test
     assert_includes head, "window.RecordingStudioPwa.serviceWorkerReady"
     assert_includes head, "navigator.serviceWorker.ready"
     assert_includes head, 'if ("serviceWorker" in navigator)'
+    assert_includes head, 'render "recording_studio_pwa/capture_install_prompt"'
     refute_includes head, "Promise.reject"
   end
 

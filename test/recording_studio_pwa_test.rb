@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioPwaTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.13.4", ::RecordingStudioPwa::VERSION
+    assert_equal "0.13.5", ::RecordingStudioPwa::VERSION
   end
 
   def test_engine_exists
@@ -155,6 +155,7 @@ class RecordingStudioPwaTest < Minitest::Test
     assert_includes layout_head, "apple-mobile-web-app-title"
     assert_includes layout_head, "application-name"
     assert_includes layout_head, "RecordingStudioPwa.web_app_name"
+    assert_includes layout_head, 'render "recording_studio_pwa/capture_install_prompt"'
     refute File.exist?(File.expand_path("dummy/app/views/layouts/_default_layout_head.html.erb", __dir__))
     refute File.exist?(File.expand_path("dummy/app/views/recording_studio/_default_layout_head.html.erb", __dir__))
   end

@@ -1,15 +1,21 @@
 import { Controller } from "@hotwired/stimulus"
+import {
+  listenForInstallPrompt,
+  deferredInstallPrompt,
+  consumeDeferredInstallPrompt,
+  clearInstallPrompt,
+  canNavigatorInstall,
+  nativeInstallAvailable
+} from "recording_studio_pwa/install_prompt"
+
+const AVAILABLE_EVENT = "recording-studio-pwa:install-available"
 
 export default class extends Controller {
   static targets = ["install", "installed"]
 
   connect() {
-    this.promptEvent = null
-    this.capturePrompt = (event) => {
-      event.preventDefault()
-      this.promptEvent = event
-      this.installTarget.hidden = false
-    }
+    listenForInstallPrompt()
+    this.revealIfAvailable = () => this.sync()
     this.markInstalled = () => this.showInstalled()
 
     if (this.standalone()) {
@@ -17,29 +23,48 @@ export default class extends Controller {
       return
     }
 
-    window.addEventListener("beforeinstallprompt", this.capturePrompt)
+    window.addEventListener(AVAILABLE_EVENT, this.revealIfAvailable)
     window.addEventListener("appinstalled", this.markInstalled)
+    this.sync()
+  }
 
+  disconnect() {
+    window.removeEventListener(AVAILABLE_EVENT, this.revealIfAvailable)
+    window.removeEventListener("appinstalled", this.markInstalled)
+  }
+
+  sync() {
+    if (this.standalone()) {
+      this.showInstalled()
+      return
+    }
+
+    if (nativeInstallAvailable()) {
+      this.installTarget.hidden = false
+      return
+    }
+
+    this.installTarget.hidden = true
     if (this.lacksInstallPrompt()) {
       requestAnimationFrame(() => this.openDevice(this.deviceKey()))
     }
   }
 
-  disconnect() {
-    window.removeEventListener("beforeinstallprompt", this.capturePrompt)
-    window.removeEventListener("appinstalled", this.markInstalled)
-  }
-
   install() {
-    const promptEvent = this.promptEvent
-    if (!promptEvent) return
+    const promptEvent = consumeDeferredInstallPrompt()
+    if (promptEvent) {
+      this.installTarget.hidden = true
+      promptEvent.prompt()
+      return
+    }
 
-    this.promptEvent = null
-    this.installTarget.hidden = true
-    promptEvent.prompt()
+    if (!canNavigatorInstall()) return
+
+    Promise.resolve(navigator.install()).catch(() => {})
   }
 
   showInstalled() {
+    clearInstallPrompt()
     this.installTarget.hidden = true
     this.installedTarget.hidden = false
   }
@@ -57,6 +82,7 @@ export default class extends Controller {
   }
 
   lacksInstallPrompt() {
+    if (nativeInstallAvailable()) return false
     if (this.ios()) return true
 
     const agent = navigator.userAgent || ""
