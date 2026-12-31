@@ -207,7 +207,7 @@ class PwaFoundationTest < ActionDispatch::IntegrationTest
     assert_response :success
     refute_includes response.body, 'addEventListener("push"'
     refute_includes response.body, "showNotification"
-    assert_includes response.body, "recording-studio-pwa-0.13.5"
+    assert_includes response.body, "recording-studio-pwa-0.14.0"
     assert_includes response.body, "flat_pack"
     assert_includes response.body, "Do not cache authenticated HTML as a static app"
     assert_includes response.body, "/users/sign_in"
@@ -238,7 +238,7 @@ class PwaFoundationTest < ActionDispatch::IntegrationTest
     get pwa_service_worker_path(format: :js)
 
     assert_response :success
-    assert_includes response.body, "recording-studio-pwa-0.13.5"
+    assert_includes response.body, "recording-studio-pwa-0.14.0"
     assert_includes response.body, '"/icon.png"'
     assert_includes response.body, '"/icon.svg"'
     refute_includes response.body, '"/icon-maskable.png"'

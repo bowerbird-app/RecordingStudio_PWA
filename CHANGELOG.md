@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-31
+
+### Changed
+- Root and dummy GitHub tags: Recording Studio `v7.17.0` (was `v7.8.0`), FlatPack `v0.5.42` (was `v0.2.5`)
+- Dummy GitHub tags: Accessible `v0.70.0` (was `v0.55.0`), Metrics `v0.11.1` (was `v0.9.2`), Logs `v0.9.0` (was `v0.8.1`), Admin `v2.34.1` (was `v2.24.0`), Trashable `v1.3.4` (was `v1.2.3`), Cache `v0.10.0` (was `v0.7.1`), Root Switchable `v0.22.1` (was `v0.16.1`)
+- Dummy now pins Orderable `v0.12.4` because Admin `v2.34.1` depends on `recording_studio_orderable` `>= 0.12.4`, `< 1.0`
+- Those git pins keep a `~> major.minor` constraint beside the tag
+- Runtime gemspec floors stay `recording_studio` `>= 7.0`, `< 8.0` and `flat_pack` `>= 0.2.5`, `< 1.0`. Dummy addon pins are development/test dependencies of this repo, not gemspec runtime dependencies
+
+### Upgrade notes
+- Bump to `0.14.0`. No migration
+- Hosts that copy the dummy addon pins need Recording Studio `v7.17.0`, FlatPack `v0.5.42`, Accessible `v0.70.0`, Metrics `v0.11.1`, Logs `v0.9.0`, Admin `v2.34.1`, Orderable `v0.12.4`, Trashable `v1.3.4`, Cache `v0.10.0`, and Root Switchable `v0.22.1`
+
 ## [0.13.5] - 2026-12-18
 
 ### Fixed
@@ -451,7 +464,8 @@ First release of `recording_studio_pwa` after renaming the copied Recording Stud
 - If the dummy-style host still uses Accessible, pin `recording_studio_accessible` to `v0.7.0`
 - Keep `data-theme="rounded"` on the `<html>` element. If you use Recording Studio's default layout, render the `recording_studio/default_layout_head` hook so the theme is copied onto `<html>`
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.13.5...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.13.5...v0.14.0
 [0.13.5]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.13.4...v0.13.5
 [0.13.4]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.13.3...v0.13.4
 [0.13.3]: https://github.com/bowerbird-app/RecordingStudio_PWA/compare/v0.13.2...v0.13.3
