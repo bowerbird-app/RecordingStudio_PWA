@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Upgrade notes
 - Bump to `0.14.0`. No migration
 - Hosts that copy the dummy addon pins need Recording Studio `v7.17.0`, FlatPack `v0.5.42`, Accessible `v0.70.0`, Metrics `v0.11.1`, Logs `v0.9.0`, Admin `v2.34.1`, Orderable `v0.12.4`, Trashable `v1.3.4`, Cache `v0.10.0`, and Root Switchable `v0.22.1`
+- Rebuild Tailwind for FlatPack `0.5.42`
+- The top nav gets an 18px fade. Set `--top-nav-fade-height: 0` to restore a hard edge
+- The service worker cache name rotates to `0.14.0`, so clients refetch assets
+- Since FlatPack `0.5.17`, `with_back(href:)` uses browser history when it's available. Pass `history: false` for the old behavior
 
 ## [0.13.5] - 2026-12-18
 
